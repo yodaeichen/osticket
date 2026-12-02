@@ -38,7 +38,15 @@ fi
 
 mkdir -p "$PWA_DIR"
 if [ "$ACTION" = "set" ]; then
-  [ -n "$LOGO" ] && { [ -f "$LOGO" ] || die "Logo nicht gefunden: $LOGO"; cp "$LOGO" "$PWA_DIR/logo.png"; }
+  if [ -n "$LOGO" ]; then
+    [ -f "$LOGO" ] || die "Logo nicht gefunden: $LOGO"
+    if head -c 512 "$LOGO" | grep -qi '<svg'; then   # SVG -> PNG umwandeln (PHP-GD kann kein SVG)
+      command -v rsvg-convert >/dev/null || { log "Installiere librsvg2-bin für SVG-Logos ..."; DEBIAN_FRONTEND=noninteractive apt-get install -y -qq librsvg2-bin >/dev/null; }
+      rsvg-convert -w 512 -h 512 "$LOGO" -o "$PWA_DIR/logo.png" || die "SVG-Logo konnte nicht umgewandelt werden."
+    else
+      cp "$LOGO" "$PWA_DIR/logo.png"
+    fi
+  fi
   printf 'PWA_NAME=%q\nPWA_COLOR=%q\n' "${NAME:-Ticket}" "${COLOR:-1f4e79}" > "$PWA_DIR/pwa.conf"
 fi
 [ -f "$PWA_DIR/pwa.conf" ] || die "Keine PWA-Einstellungen vorhanden (zuerst: osticket-pwa --logo ...)."

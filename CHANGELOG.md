@@ -3,6 +3,10 @@
 Die Versionsnummer steht in `VERSION` – bei jeder Veröffentlichung dort und hier erhöhen.
 Die getestete osTicket-Version steht in `OSTICKET_VERSION`.
 
+## 1.2.2
+
+- `osticket-pwa --logo` akzeptiert jetzt auch SVG-Dateien (werden automatisch in PNG umgewandelt, `librsvg2-bin` wird bei Bedarf installiert). Zuvor kam bei SVG „Logo nicht lesbar“.
+
 ## 1.2.1
 
 - Fehler behoben: Die Upload-Seite lieferte „Forbidden“, weil `/opt/osticket` nur für root lesbar war. `osticket-upload on` setzt die nötigen Leserechte jetzt selbst.
