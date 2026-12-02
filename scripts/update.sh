@@ -78,4 +78,5 @@ fi
 
 [ -f "$PWA_DIR/pwa.conf" ] && "$HERE/pwa.sh" --apply || true
 command -v systemctl >/dev/null 2>&1 && systemctl start apache2 2>/dev/null || true
+check_proxy_config
 log "osTicket ist jetzt auf $(ost_version). Alter Code liegt in $OLD (kann später gelöscht werden)."

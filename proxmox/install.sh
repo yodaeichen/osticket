@@ -4,6 +4,7 @@
 #
 # Anpassbar per Umgebungsvariablen, z. B.:
 #   CTID=102 CT_HOSTNAME=osticket MEMORY=2048 DISK=12 IP=192.168.1.50/24 GW=192.168.1.1 bash -c "$(...)"
+#   TRUSTED_PROXY=192.168.178.241 bash -c "$(...)"   # IP des Nginx Proxy Managers (nötig für HTTPS ab osTicket 1.18.5)
 #   RESTORE_FILE=/root/osticket-2026-01-01.tar.gz bash -c "$(...)"   # statt Neuinstallation Sicherung einspielen
 set -Eeuo pipefail
 
@@ -21,6 +22,7 @@ GW="${GW:-}"
 VLAN="${VLAN:-}"
 STORAGE="${STORAGE:-}"
 RESTORE_FILE="${RESTORE_FILE:-}"
+TRUSTED_PROXY="${TRUSTED_PROXY:-}"   # IP des Reverse Proxys (Nginx Proxy Manager), nötig ab osTicket 1.18.5
 
 msg()  { printf '\033[1;32m==>\033[0m %s\n' "$*"; }
 err()  { printf '\033[1;31mFehler:\033[0m %s\n' "$*" >&2; }
@@ -67,7 +69,7 @@ main() {
   done
   pct exec "$CTID" -- getent hosts github.com >/dev/null 2>&1 || { err "Container hat kein Netzwerk/DNS."; exit 1; }
 
-  ENVS="REPO=$REPO BRANCH=$BRANCH"
+  ENVS="REPO=$REPO BRANCH=$BRANCH TRUSTED_PROXY=$TRUSTED_PROXY"
   if [ -n "$RESTORE_FILE" ]; then
     pct push "$CTID" "$RESTORE_FILE" /root/restore-backup.tar.gz
     ENVS="$ENVS RESTORE_FILE=/root/restore-backup.tar.gz"

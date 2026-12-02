@@ -36,6 +36,7 @@ Am Ende werden Adresse und Zugangsdaten angezeigt (auch in `/root/osticket-zugan
 | `osticket-restore <Datei>` | Sicherung einspielen |
 | `osticket-update` | Skripte + osTicket aktualisieren (mit Sicherung und Rollback) |
 | `osticket-pwa --logo logo.png` | Smartphone-App aktivieren |
+| `osticket-proxy <IP>` | Reverse Proxy (NPM) als vertrauenswürdig eintragen |
 
 Aufruf von außen: `pct exec 102 -- osticket-backup`.
 
@@ -92,7 +93,14 @@ Danach auf dem Handy `https://<ihre-domain>/scp/login.php` öffnen und „Zum St
 
 ## Hinter Nginx Proxy Manager / HTTPS
 
-osTicket erkennt `X-Forwarded-Proto` selbst. Im NPM: Proxy Host auf die Container-IP Port 80, SSL-Zertifikat, „Force SSL“. Unter *Admin-Bereich → Einstellungen → System* die NPM-IP als vertrauenswürdigen Proxy eintragen, damit echte Client-IPs erscheinen. Bei Uploads über NPM gegebenenfalls `client_max_body_size` erhöhen.
+Im NPM: Proxy Host auf die Container-IP Port 80, SSL-Zertifikat, „Force SSL“. **Wichtig ab osTicket 1.18.5:** osTicket vertraut `X-Forwarded-Proto` nur noch von ausdrücklich eingetragenen Proxys. Ohne Eintrag entsteht eine Weiterleitungsschleife („Seite kann nicht angezeigt werden“). Abhilfe im Container:
+
+```bash
+osticket-proxy 192.168.178.241     # IP des NPM-Containers; mehrere mit Komma
+osticket-proxy                     # aktuellen Wert anzeigen
+```
+
+Bei der Installation direkt mitgeben: `TRUSTED_PROXY=192.168.178.241 bash -c "$(wget -qO- …/proxmox/install.sh)"`. Der Wert steht in `ost-config.php` und ist damit in jeder Sicherung enthalten. Mit eingetragenem Proxy erscheinen in osTicket auch die echten Client-IPs. Bei Uploads über NPM gegebenenfalls `client_max_body_size` erhöhen.
 
 ## Projektaufbau
 

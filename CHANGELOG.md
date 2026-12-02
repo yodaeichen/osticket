@@ -3,6 +3,12 @@
 Die Versionsnummer steht in `VERSION` – bei jeder Veröffentlichung dort und hier erhöhen.
 Die getestete osTicket-Version steht in `OSTICKET_VERSION`.
 
+## 1.1.1
+
+- Getestete osTicket-Version jetzt v1.18.5 (Sicherheitsupdate vom 02.12.2026). Neuinstallationen und `osticket-update` verwenden sie.
+- Neu: `osticket-proxy <IP>` trägt den Reverse Proxy (z. B. Nginx Proxy Manager) in `TRUSTED_PROXIES` ein. Ab osTicket 1.18.5 wird HTTPS hinter einem Proxy nur noch erkannt, wenn dessen IP dort steht; sonst entsteht eine Weiterleitungsschleife („Seite kann nicht angezeigt werden“).
+- Der Installer kennt dafür `TRUSTED_PROXY=<IP>`, und `osticket-update` warnt nach dem Update, wenn `TRUSTED_PROXIES` leer ist.
+
 ## 1.1.0
 
 - Sicherungs-Zeitplan wird jetzt automatisch und einheitlich angelegt (`/etc/cron.d/osticket-backup`): täglich 02:30 Uhr lokal sichern, sonntags zusätzlich per E-Mail. Bei Installation und bei jedem `osticket-update` wird er neu geschrieben.

@@ -89,3 +89,25 @@ EOF
   chmod 644 "$file"
   log "Zeitplan: täglich $(printf '%02d:%02d' "$h" "$m") Uhr sichern (/etc/cron.d/osticket-backup)."
 }
+
+# TRUSTED_PROXIES in ost-config.php setzen (osTicket ab 1.18.5 vertraut X-Forwarded-Proto nur von dort eingetragenen Proxys)
+set_trusted_proxy() {
+  local ip="$1" file="${2:-$OST_CONF}"
+  case "$ip" in *[!0-9A-Fa-f.:,/\ ]*|"") die "Ungültige Proxy-Adresse: $ip" ;; esac
+  ip="${ip// /}"
+  if grep -q "define('TRUSTED_PROXIES'" "$file"; then
+    sed -i "s|^define('TRUSTED_PROXIES'.*|define('TRUSTED_PROXIES', '$ip');|" "$file"
+  else
+    printf "\ndefine('TRUSTED_PROXIES', '%s');\n" "$ip" >> "$file"
+  fi
+}
+
+# Warnt, wenn HTTPS erzwungen wird, aber kein Proxy eingetragen ist (Gefahr: Weiterleitungsschleife hinter einem Reverse Proxy)
+check_proxy_config() {
+  local tp
+  tp="$(cfg_get TRUSTED_PROXIES)"
+  if [ -z "$tp" ]; then
+    warn "TRUSTED_PROXIES ist leer. Läuft osTicket hinter einem Reverse Proxy (z. B. Nginx Proxy Manager) mit HTTPS,"
+    warn "entsteht ab osTicket 1.18.5 eine Weiterleitungsschleife. Abhilfe: osticket-proxy <IP-des-Proxys>"
+  fi
+}

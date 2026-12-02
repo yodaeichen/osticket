@@ -8,6 +8,7 @@
 #   OST_NAME / OST_EMAIL                                 Name und Support-Adresse des Helpdesks
 #   RESTORE_FILE=/pfad/sicherung.tar.gz                  statt Neuinstallation eine Sicherung einspielen
 #   OSTICKET_VERSION=v1.18.4                             andere osTicket-Version
+#   TRUSTED_PROXY=192.168.1.10                           IP des Reverse Proxys (z. B. Nginx Proxy Manager)
 set -Eeuo pipefail
 
 REPO="${REPO:-yodaeichen/osticket}"; BRANCH="${BRANCH:-main}"; APP_DIR="${APP_DIR:-/opt/osticket}"
@@ -49,7 +50,7 @@ if [ "$(cd "$HERE/.." && pwd)" != "$APP_DIR" ]; then
   mkdir -p "$APP_DIR"; cp -a "$HERE/../." "$APP_DIR/"
 fi
 chmod +x "$APP_DIR"/scripts/*.sh
-for c in backup restore update pwa; do ln -sf "$APP_DIR/scripts/$c.sh" "/usr/local/bin/osticket-$c"; done
+for c in backup restore update pwa proxy; do ln -sf "$APP_DIR/scripts/$c.sh" "/usr/local/bin/osticket-$c"; done
 
 mkdir -p "$OST_BASE"
 fetch_ost "$OSTV" "$OST_WEB"
@@ -124,6 +125,7 @@ fi
 
 rm -rf "$OST_WEB/setup"
 chmod 0644 "$OST_CONF"
+[ -n "${TRUSTED_PROXY:-}" ] && set_trusted_proxy "$TRUSTED_PROXY"
 fix_perms
 
 ACC=/root/osticket-zugang.txt
