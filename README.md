@@ -41,7 +41,18 @@ Aufruf von außen: `pct exec 102 -- osticket-backup`.
 
 ## Sicherung
 
-Jede Nacht um 02:30 entsteht `/var/backups/osticket/osticket-DATUM.tar.gz` (die letzten 14 bleiben). Sie enthält Datenbank (Tickets, Benutzer, Einstellungen, Logos, Anhänge), `ost-config.php`, nachinstallierte Plugins/Sprachpakete und die PWA-Daten.
+**Standard-Zeitplan** (automatisch bei Installation und jedem `osticket-update` angelegt, `/etc/cron.d/osticket-backup`): jede Nacht um 02:30 Uhr eine lokale Sicherung `/var/backups/osticket/osticket-DATUM.tar.gz` (die letzten 14 bleiben), **sonntags zusätzlich per E-Mail** – sobald die Mail-Einstellungen ausgefüllt sind. Ohne Mail-Einstellungen wird nur lokal gesichert.
+
+Anpassen in `/etc/osticket-backup.conf`:
+
+| Einstellung | Standard | Bedeutung |
+|---|---|---|
+| `BACKUP_TIME` | `02:30` | Uhrzeit der täglichen Sicherung (danach `osticket-backup --install-cron`) |
+| `MAIL_DAYS` | `0` | Wochentage mit Mailversand: 0=So … 6=Sa, z. B. `"1 4"` = Mo+Do, `""` = nie |
+| `BACKUP_KEEP` | `14` | Anzahl lokal behaltener Sicherungen |
+| `BACKUP_PASSWORD` | – | Sicherung verschlüsseln (bei Mailversand dringend empfohlen) |
+
+Die Sicherung enthält Datenbank (Tickets, Benutzer, Einstellungen, Logos, Anhänge), `ost-config.php`, nachinstallierte Plugins/Sprachpakete und die PWA-Daten.
 
 **Als Datei herunterladen** (vom Proxmox-Host):
 
@@ -52,7 +63,7 @@ pct pull 102 "$(pct exec 102 -- osticket-backup --print)" /root/osticket-backup.
 
 Von dort z. B. per WinSCP/`scp` auf den eigenen PC.
 
-**Per E-Mail**: `/etc/osticket-backup.conf` im Container ausfüllen (`MAIL_TO`, `SMTP_HOST`, …), dann `osticket-backup --mail`. Mit `MAIL_ALWAYS=1` geht jede nächtliche Sicherung per Mail raus. Hinweis: Microsoft 365 erlaubt SMTP-Versand oft nicht – ein anderer Mailserver (App-Passwort) ist einfacher. Mails können wegen der Größe abgelehnt werden (meist 10–25 MB).
+**Per E-Mail**: `/etc/osticket-backup.conf` im Container ausfüllen (`MAIL_TO`, `SMTP_HOST`, …), Test mit `osticket-backup --mail`. Danach geht die Sicherung an den `MAIL_DAYS` (Standard sonntags) automatisch raus. Hinweis: Microsoft 365 erlaubt SMTP-Versand oft nicht – ein anderer Mailserver (App-Passwort) ist einfacher. Mails können wegen der Größe abgelehnt werden (meist 10–25 MB).
 
 **Verschlüsseln**: `BACKUP_PASSWORD` in der Konfiguration setzen. Die Sicherung enthält Zugangsdaten und das `SECRET_SALT`; unverschlüsselt nicht öffentlich ablegen.
 

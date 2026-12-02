@@ -3,9 +3,14 @@
 Die Versionsnummer steht in `VERSION` – bei jeder Veröffentlichung dort und hier erhöhen.
 Die getestete osTicket-Version steht in `OSTICKET_VERSION`.
 
+## 1.1.0
+
+- Sicherungs-Zeitplan wird jetzt automatisch und einheitlich angelegt (`/etc/cron.d/osticket-backup`): täglich 02:30 Uhr lokal sichern, sonntags zusätzlich per E-Mail. Bei Installation und bei jedem `osticket-update` wird er neu geschrieben.
+- Neue Einstellungen in `/etc/osticket-backup.conf`: `BACKUP_TIME` (Uhrzeit) und `MAIL_DAYS` (Wochentage mit Mailversand). Neue Optionen `--scheduled` und `--install-cron`.
+
 ## 1.0.1
 
-- Fehler behoben: Die Befehle osticket-backup, -restore, -update und -pwa fanden lib.sh nicht, wenn sie über den Symlink in /usr/local/bin aufgerufen wurden.
+- Fehler behoben: Die Befehle `osticket-backup`, `osticket-restore`, `osticket-update` und `osticket-pwa` fanden `lib.sh` nicht, wenn sie über den Symlink in `/usr/local/bin` aufgerufen wurden.
 
 ## 1.0.0
 

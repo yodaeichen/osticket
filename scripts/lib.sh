@@ -74,3 +74,18 @@ fix_perms() {
   chown -R "$WEB_USER":"$WEB_USER" "$OST_WEB" 2>/dev/null || true
   [ -f "$OST_CONF" ] && chmod 0644 "$OST_CONF" || true
 }
+
+# Zeitplan für die Sicherung: täglich zur Uhrzeit $1 (HH:MM). Wird bei Installation und Update
+# immer neu geschrieben, damit der Standard überall gleich ist. Mailtage steuert MAIL_DAYS in der Konfiguration.
+install_backup_cron() {
+  local t="${1:-02:30}" h m file="${CRON_FILE:-/etc/cron.d/osticket-backup}"
+  [[ "$t" =~ ^([01]?[0-9]|2[0-3]):([0-5][0-9])$ ]] || { warn "BACKUP_TIME '$t' ungültig, nehme 02:30."; t="02:30"; }
+  h="${t%%:*}"; m="${t##*:}"; h=$((10#$h)); m=$((10#$m))
+  cat > "$file" <<EOF
+# Von osticket-backup --install-cron erzeugt – Änderungen gehen beim nächsten Update verloren.
+# Zeit: BACKUP_TIME, Mailtage: MAIL_DAYS in /etc/osticket-backup.conf.
+$m $h * * * root ${APP_DIR}/scripts/backup.sh --scheduled >/dev/null 2>&1
+EOF
+  chmod 644 "$file"
+  log "Zeitplan: täglich $(printf '%02d:%02d' "$h" "$m") Uhr sichern (/etc/cron.d/osticket-backup)."
+}

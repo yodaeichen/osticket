@@ -75,10 +75,10 @@ systemctl restart apache2
 # Tägliche Sicherung und osTicket-Cron (Mails abholen)
 cat > /etc/cron.d/osticket <<EOF
 */5 * * * * $WEB_USER php $OST_WEB/api/cron.php >/dev/null 2>&1
-30 2 * * * root $APP_DIR/scripts/backup.sh --quiet >/dev/null 2>&1
 EOF
 chmod 644 /etc/cron.d/osticket
 [ -f "$BACKUP_CONF" ] || { cp "$HERE/../.env.example" "$BACKUP_CONF"; chmod 600 "$BACKUP_CONF"; }
+"$HERE/backup.sh" --install-cron
 
 IP="$(hostname -I 2>/dev/null | awk '{print $1}')"
 

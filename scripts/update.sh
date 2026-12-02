@@ -38,6 +38,9 @@ if [ "$NO_SELF" != 1 ]; then
 fi
 [ "$ONLY_SCRIPTS" = 1 ] && exit 0
 
+# Standard-Zeitplan der Sicherung bei jedem Update neu anlegen (auch bei bereits aktueller Version)
+"$HERE/backup.sh" --install-cron
+
 TARGET="${TARGET:-$(tr -d '[:space:]' < "$APP_DIR/OSTICKET_VERSION")}"
 CUR="$(ost_version)"; CUR="v${CUR#v}"
 log "osTicket installiert: $CUR, Ziel: $TARGET"

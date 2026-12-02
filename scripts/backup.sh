@@ -4,6 +4,8 @@
 #   osticket-backup              Sicherung anlegen (Aufbewahrung: BACKUP_KEEP Stück)
 #   osticket-backup --mail       zusätzlich per E-Mail senden
 #   osticket-backup --print      nur den Pfad der neuesten Sicherung ausgeben
+#   osticket-backup --scheduled  so ruft der Zeitplan (cron) auf: sichert, Mail nur an MAIL_DAYS
+#   osticket-backup --install-cron   Zeitplan (neu) anlegen, liest BACKUP_TIME aus der Konfiguration
 #
 # Mail-/Verschlüsselungs-Einstellungen: /etc/osticket-backup.conf (siehe .env.example)
 set -Eeuo pipefail
@@ -11,13 +13,15 @@ HERE="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 # shellcheck source=scripts/lib.sh
 . "$HERE/lib.sh"
 
-SEND_MAIL=0; PRINT=0; QUIET=0
+SEND_MAIL=0; PRINT=0; QUIET=0; SCHEDULED=0; INSTALL_CRON=0
 for a in "$@"; do
   case "$a" in
     --mail) SEND_MAIL=1 ;;
     --print) PRINT=1 ;;
     --quiet) QUIET=1 ;;
-    -h|--help) sed -n '2,9p' "$0"; exit 0 ;;
+    --scheduled) SCHEDULED=1; QUIET=1 ;;
+    --install-cron) INSTALL_CRON=1 ;;
+    -h|--help) sed -n '2,11p' "$0"; exit 0 ;;
     *) die "Unbekannte Option: $a" ;;
   esac
 done
@@ -26,6 +30,17 @@ done
 if [ -r "$BACKUP_CONF" ]; then . "$BACKUP_CONF"; fi
 export BACKUP_PASSWORD="${BACKUP_PASSWORD:-}"
 [ "${MAIL_ALWAYS:-0}" = "1" ] && SEND_MAIL=1
+
+if [ "$INSTALL_CRON" = 1 ]; then
+  install_backup_cron "${BACKUP_TIME:-02:30}"
+  exit 0
+fi
+if [ "$SCHEDULED" = 1 ] && [ -n "${MAIL_TO:-}" ] && [ -n "${SMTP_HOST:-}" ]; then
+  # MAIL_DAYS: Wochentage mit Mailversand (0=So, 1=Mo ... 6=Sa), Standard nur Sonntag
+  for d in ${MAIL_DAYS-0}; do
+    [ "$d" = "$(date +%w)" ] && SEND_MAIL=1
+  done
+fi
 
 if [ "$PRINT" = 1 ]; then
   ls -1t "$BACKUP_DIR"/osticket-*.tar.gz* 2>/dev/null | head -n1
