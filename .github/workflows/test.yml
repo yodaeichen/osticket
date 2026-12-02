@@ -1,0 +1,13 @@
+name: Tests
+on:
+  push:
+  pull_request:
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Smoke-Test
+        run: bash tests/smoke_test.sh
+      - name: ShellCheck
+        run: shellcheck -x -e SC1091,SC2012,SC2119 scripts/*.sh proxmox/install.sh tests/*.sh

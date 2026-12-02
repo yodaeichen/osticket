@@ -1,0 +1,98 @@
+# osTicket für Proxmox (LXC)
+
+Installiert [osTicket](https://osticket.com) (Open Source) in einem eigenen LXC-Container auf Proxmox VE – vollautomatisch, mit Sicherung, Wiederherstellung, Update und Smartphone-App (PWA).
+
+**Idee:** Der Container ist wegwerfbar. Geht etwas schief, wird er neu gebaut und nur die Sicherung zurückgespielt.
+
+## Installation (auf dem Proxmox-Host als root)
+
+```bash
+bash -c "$(wget -qO- https://raw.githubusercontent.com/yodaeichen/osticket/main/proxmox/install.sh)"
+```
+
+Optionen per Umgebungsvariable, z. B. feste IP:
+
+```bash
+CTID=102 CT_HOSTNAME=osticket IP=192.168.1.50/24 GW=192.168.1.1 MEMORY=2048 DISK=12 \
+  bash -c "$(wget -qO- https://raw.githubusercontent.com/yodaeichen/osticket/main/proxmox/install.sh)"
+```
+
+| Variable | Standard | Bedeutung |
+|---|---|---|
+| `CTID` | nächste freie | Container-Nummer |
+| `CT_HOSTNAME` | osticket | Hostname |
+| `CORES` / `MEMORY` / `SWAP` / `DISK` | 2 / 2048 / 512 / 10 | Ressourcen (MB bzw. GB) |
+| `BRIDGE` / `IP` / `GW` / `VLAN` | vmbr0 / dhcp | Netzwerk |
+| `STORAGE` | automatisch | Speicher für den Container |
+| `RESTORE_FILE` | – | Sicherung einspielen statt Neuinstallation |
+
+Am Ende werden Adresse und Zugangsdaten angezeigt (auch in `/root/osticket-zugang.txt` im Container).
+
+## Befehle im Container
+
+| Befehl | Zweck |
+|---|---|
+| `osticket-backup` | Sicherung anlegen (`--mail` zusätzlich per E-Mail) |
+| `osticket-restore <Datei>` | Sicherung einspielen |
+| `osticket-update` | Skripte + osTicket aktualisieren (mit Sicherung und Rollback) |
+| `osticket-pwa --logo logo.png` | Smartphone-App aktivieren |
+
+Aufruf von außen: `pct exec 102 -- osticket-backup`.
+
+## Sicherung
+
+Jede Nacht um 02:30 entsteht `/var/backups/osticket/osticket-DATUM.tar.gz` (die letzten 14 bleiben). Sie enthält Datenbank (Tickets, Benutzer, Einstellungen, Logos, Anhänge), `ost-config.php`, nachinstallierte Plugins/Sprachpakete und die PWA-Daten.
+
+**Als Datei herunterladen** (vom Proxmox-Host):
+
+```bash
+pct exec 102 -- osticket-backup --quiet
+pct pull 102 "$(pct exec 102 -- osticket-backup --print)" /root/osticket-backup.tar.gz
+```
+
+Von dort z. B. per WinSCP/`scp` auf den eigenen PC.
+
+**Per E-Mail**: `/etc/osticket-backup.conf` im Container ausfüllen (`MAIL_TO`, `SMTP_HOST`, …), dann `osticket-backup --mail`. Mit `MAIL_ALWAYS=1` geht jede nächtliche Sicherung per Mail raus. Hinweis: Microsoft 365 erlaubt SMTP-Versand oft nicht – ein anderer Mailserver (App-Passwort) ist einfacher. Mails können wegen der Größe abgelehnt werden (meist 10–25 MB).
+
+**Verschlüsseln**: `BACKUP_PASSWORD` in der Konfiguration setzen. Die Sicherung enthält Zugangsdaten und das `SECRET_SALT`; unverschlüsselt nicht öffentlich ablegen.
+
+## Wiederherstellung nach einem Fehler
+
+Neuen Container bauen und Sicherung gleich einspielen:
+
+```bash
+RESTORE_FILE=/root/osticket-backup.tar.gz \
+  bash -c "$(wget -qO- https://raw.githubusercontent.com/yodaeichen/osticket/main/proxmox/install.sh)"
+```
+
+Oder in einem vorhandenen Container: `osticket-restore /pfad/sicherung.tar.gz`. Die Anmeldung funktioniert danach mit den bisherigen Zugangsdaten. Ist die Sicherung von einer älteren osTicket-Version, wird die Datenbank automatisch angeglichen.
+
+## Update
+
+`osticket-update` lädt die neuesten Skripte, legt eine Sicherung an und bringt osTicket auf die in `OSTICKET_VERSION` getestete Version. Schlägt das Datenbank-Upgrade fehl, wird der alte Code wiederhergestellt.
+
+## Smartphone-App (PWA)
+
+```bash
+osticket-pwa --logo /root/logo.png --name "Ticket" --color 1f4e79
+```
+
+Danach auf dem Handy `https://<ihre-domain>/scp/login.php` öffnen und „Zum Startbildschirm hinzufügen“. Die Anpassung wird bei Updates automatisch erneuert. Ohne Logo wird ein Buchstaben-Icon erzeugt. Entfernen: `osticket-pwa --remove`.
+
+## Hinter Nginx Proxy Manager / HTTPS
+
+osTicket erkennt `X-Forwarded-Proto` selbst. Im NPM: Proxy Host auf die Container-IP Port 80, SSL-Zertifikat, „Force SSL“. Unter *Admin-Bereich → Einstellungen → System* die NPM-IP als vertrauenswürdigen Proxy eintragen, damit echte Client-IPs erscheinen. Bei Uploads über NPM gegebenenfalls `client_max_body_size` erhöhen.
+
+## Projektaufbau
+
+```
+proxmox/install.sh     Container anlegen (Proxmox-Host)
+scripts/setup.sh       osTicket im Container einrichten
+scripts/backup.sh      Sicherung    scripts/restore.sh   Wiederherstellung
+scripts/update.sh      Update       scripts/pwa.sh       Smartphone-App
+VERSION                Version dieses Projekts   OSTICKET_VERSION  getestete osTicket-Version
+```
+
+Version erhöhen: `VERSION` und `CHANGELOG.md` anpassen, committen, Tag setzen (`git tag v1.0.1 && git push --tags`).
+
+Lizenz: MIT (dieses Projekt). osTicket selbst steht unter GPLv2.
