@@ -3,6 +3,10 @@
 Die Versionsnummer steht in `VERSION` – bei jeder Veröffentlichung dort und hier erhöhen.
 Die getestete osTicket-Version steht in `OSTICKET_VERSION`.
 
+## 1.2.1
+
+- Fehler behoben: Die Upload-Seite lieferte „Forbidden“, weil `/opt/osticket` nur für root lesbar war. `osticket-upload on` setzt die nötigen Leserechte jetzt selbst.
+
 ## 1.2.0
 
 - Neu: `osticket-upload on` schaltet eine temporäre Upload-Seite (Port 8088) für Plugins und Sprachpakete (`.phar`) ein. Nur im internen Netz erreichbar (private Adressbereiche, z. B. über WireGuard), zufälliges Passwort, schaltet sich nach 15 Minuten selbst ab (`off` oder `status` ebenfalls möglich). Prüft Dateiname und Phar-Gültigkeit, sichert vorhandene Dateien, sperrt nach 5 Fehlversuchen und schreibt ein Protokoll nach `/var/log/osticket-upload.log`.

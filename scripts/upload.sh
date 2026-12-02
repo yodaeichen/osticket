@@ -35,6 +35,9 @@ do_on() {
   need_root
   local minutes="${1:-15}" pw exp
   [[ "$minutes" =~ ^[0-9]+$ ]] && [ "$minutes" -ge 1 ] && [ "$minutes" -le 120 ] || die "Minuten: 1 bis 120."
+  # Apache (www-data) muss die Upload-Seite unter $APP_DIR lesen dürfen
+  chmod a+rx "$APP_DIR" "$APP_DIR/files" "$APP_DIR/files/upload-page" 2>/dev/null || true
+  chmod a+r "$APP_DIR/files/upload-page/index.php" 2>/dev/null || true
   mkdir -p "$STATE_DIR"; chown "$WEB_USER": "$STATE_DIR" 2>/dev/null || true; chmod 750 "$STATE_DIR"
   touch "$UPLOAD_LOG"; chown "$WEB_USER": "$UPLOAD_LOG" 2>/dev/null || true; chmod 640 "$UPLOAD_LOG"
   pw="$(gen_pw 16)"
