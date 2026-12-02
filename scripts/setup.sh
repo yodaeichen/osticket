@@ -50,7 +50,7 @@ if [ "$(cd "$HERE/.." && pwd)" != "$APP_DIR" ]; then
   mkdir -p "$APP_DIR"; cp -a "$HERE/../." "$APP_DIR/"
 fi
 chmod +x "$APP_DIR"/scripts/*.sh
-for c in backup restore update pwa proxy; do ln -sf "$APP_DIR/scripts/$c.sh" "/usr/local/bin/osticket-$c"; done
+for c in backup restore update pwa proxy upload; do ln -sf "$APP_DIR/scripts/$c.sh" "/usr/local/bin/osticket-$c"; done
 
 mkdir -p "$OST_BASE"
 fetch_ost "$OSTV" "$OST_WEB"
@@ -80,6 +80,7 @@ EOF
 chmod 644 /etc/cron.d/osticket
 [ -f "$BACKUP_CONF" ] || { cp "$HERE/../.env.example" "$BACKUP_CONF"; chmod 600 "$BACKUP_CONF"; }
 "$HERE/backup.sh" --install-cron
+"$HERE/upload.sh" --install-cron
 
 IP="$(hostname -I 2>/dev/null | awk '{print $1}')"
 

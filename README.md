@@ -36,6 +36,7 @@ Am Ende werden Adresse und Zugangsdaten angezeigt (auch in `/root/osticket-zugan
 | `osticket-restore <Datei>` | Sicherung einspielen |
 | `osticket-update` | Skripte + osTicket aktualisieren (mit Sicherung und Rollback) |
 | `osticket-pwa --logo logo.png` | Smartphone-App aktivieren |
+| `osticket-upload on` | Temporäre Upload-Seite für Plugins/Sprachpakete (nur intern) |
 | `osticket-proxy <IP>` | Reverse Proxy (NPM) als vertrauenswürdig eintragen |
 
 Aufruf von außen: `pct exec 102 -- osticket-backup`.
@@ -102,6 +103,16 @@ osticket-proxy                     # aktuellen Wert anzeigen
 
 Bei der Installation direkt mitgeben: `TRUSTED_PROXY=192.168.178.241 bash -c "$(wget -qO- …/proxmox/install.sh)"`. Der Wert steht in `ost-config.php` und ist damit in jeder Sicherung enthalten. Mit eingetragenem Proxy erscheinen in osTicket auch die echten Client-IPs. Bei Uploads über NPM gegebenenfalls `client_max_body_size` erhöhen.
 
+## Plugins und Sprachpakete hochladen
+
+Ohne SSH-Zugang lassen sich `.phar`-Dateien über eine temporäre Seite einspielen:
+
+```bash
+pct exec 102 -- /usr/local/bin/osticket-upload on      # zeigt Adresse (http://<Container-IP>:8088/) und Passwort
+```
+
+Die Seite ist **nur aus dem internen Netz** (z. B. über WireGuard) erreichbar, schaltet sich nach 15 Minuten selbst ab und sollte **nie** über den Nginx Proxy Manager veröffentlicht werden: Ein Plugin ist PHP-Code und läuft mit den Rechten von osTicket. Danach in osTicket unter *Admin → Verwalten → Plugins* bzw. *Sprachen* installieren. Vorhandene Dateien werden als `.bak-…` aufgehoben. Protokoll: `/var/log/osticket-upload.log`.
+
 ## Projektaufbau
 
 ```
@@ -109,6 +120,7 @@ proxmox/install.sh     Container anlegen (Proxmox-Host)
 scripts/setup.sh       osTicket im Container einrichten
 scripts/backup.sh      Sicherung    scripts/restore.sh   Wiederherstellung
 scripts/update.sh      Update       scripts/pwa.sh       Smartphone-App
+scripts/upload.sh      Upload-Seite für Plugins     files/upload-page/   deren Seite
 VERSION                Version dieses Projekts   OSTICKET_VERSION  getestete osTicket-Version
 ```
 

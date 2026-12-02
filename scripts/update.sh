@@ -40,6 +40,9 @@ fi
 
 # Standard-Zeitplan der Sicherung bei jedem Update neu anlegen (auch bei bereits aktueller Version)
 "$HERE/backup.sh" --install-cron
+"$HERE/upload.sh" --install-cron
+ln -sf "$APP_DIR/scripts/proxy.sh" /usr/local/bin/osticket-proxy 2>/dev/null || true
+ln -sf "$APP_DIR/scripts/upload.sh" /usr/local/bin/osticket-upload 2>/dev/null || true
 
 TARGET="${TARGET:-$(tr -d '[:space:]' < "$APP_DIR/OSTICKET_VERSION")}"
 CUR="$(ost_version)"; CUR="v${CUR#v}"
