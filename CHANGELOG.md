@@ -3,6 +3,10 @@
 Die Versionsnummer steht in `VERSION` – bei jeder Veröffentlichung dort und hier erhöhen.
 Die getestete osTicket-Version steht in `OSTICKET_VERSION`.
 
+## 1.0.1
+
+- Fehler behoben: Die Befehle osticket-backup, -restore, -update und -pwa fanden lib.sh nicht, wenn sie über den Symlink in /usr/local/bin aufgerufen wurden.
+
 ## 1.0.0
 
 - Erste Veröffentlichung als GitHub-Projekt.

@@ -7,7 +7,7 @@
 #
 # Mail-/Verschlüsselungs-Einstellungen: /etc/osticket-backup.conf (siehe .env.example)
 set -Eeuo pipefail
-HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+HERE="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 # shellcheck source=scripts/lib.sh
 . "$HERE/lib.sh"
 

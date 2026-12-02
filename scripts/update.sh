@@ -5,7 +5,7 @@
 #   osticket-update --version v1.18.4   bestimmte osTicket-Version
 # Vor jeder osTicket-Änderung wird automatisch eine Sicherung angelegt.
 set -Eeuo pipefail
-HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+HERE="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 # shellcheck source=scripts/lib.sh
 . "$HERE/lib.sh"
 need_root

@@ -3,7 +3,7 @@
 #   osticket-restore <datei.tar.gz[.enc]>  [--yes]
 # Verschlüsselte Sicherungen: Passwort über BACKUP_PASSWORD oder /etc/osticket-backup.conf.
 set -Eeuo pipefail
-HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+HERE="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 # shellcheck source=scripts/lib.sh
 . "$HERE/lib.sh"
 
