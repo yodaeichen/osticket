@@ -3,6 +3,10 @@
 Die Versionsnummer steht in `VERSION` – bei jeder Veröffentlichung dort und hier erhöhen.
 Die getestete osTicket-Version steht in `OSTICKET_VERSION`.
 
+## 1.3.3
+
+- Fix: `osticket-update` spielte das Handy-CSS nicht ein, wenn osTicket schon aktuell war. Das Stylesheet wird jetzt immer erneuert und mit Prüfsumme eingebunden, damit der Browser nie die alte Datei aus dem Zwischenspeicher nimmt.
+
 ## 1.3.2
 
 - Handy-Ansicht überarbeitet nach Test auf echtem Android-Gerät: Kopfzeile (Logo oben, Links darunter), Warteschlangen-Menü kompakt in zwei Zeilen statt drei, kleinere Symbol-Schaltflächen, Betreff-Spalte bricht um, kein seitliches Überlaufen der Seite.

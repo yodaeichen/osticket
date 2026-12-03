@@ -91,7 +91,7 @@ for f in "${HEADERS[@]}"; do
     cat <<EOS
 <link rel="manifest" href="/scp/manifest.json">
 <link rel="apple-touch-icon" href="/images/pwa/apple-touch-icon.png">
-<link rel="stylesheet" href="/images/pwa/mobile.css">
+<link rel="stylesheet" href="/images/pwa/mobile.css?v=$(cksum < "$OST_WEB/images/pwa/mobile.css" | cut -d" " -f1)">
 <meta name="theme-color" content="#$PWA_COLOR">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="$PWA_NAME">

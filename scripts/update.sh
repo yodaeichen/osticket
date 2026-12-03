@@ -48,7 +48,8 @@ TARGET="${TARGET:-$(tr -d '[:space:]' < "$APP_DIR/OSTICKET_VERSION")}"
 CUR="$(ost_version)"; CUR="v${CUR#v}"
 log "osTicket installiert: $CUR, Ziel: $TARGET"
 if [ "$CUR" = "$TARGET" ]; then
-  log "Bereits aktuell."
+  log "osTicket bereits aktuell."
+  [ -f "$PWA_DIR/pwa.conf" ] && "$HERE/pwa.sh" --apply || true   # neues Handy-CSS auch ohne osTicket-Update einspielen
   exit 0
 fi
 
