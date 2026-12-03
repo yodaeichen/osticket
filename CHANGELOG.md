@@ -3,6 +3,10 @@
 Die Versionsnummer steht in `VERSION` – bei jeder Veröffentlichung dort und hier erhöhen.
 Die getestete osTicket-Version steht in `OSTICKET_VERSION`.
 
+## 1.3.1
+
+- Handy-Ansicht: Schrift in Text, Menüs, Tabellen und Schaltflächen eine Stufe (1 px) kleiner. Eingabefelder bleiben bei 16 px, damit iOS-Safari beim Antippen nicht hineinzoomt.
+
 ## 1.3.0
 
 - Handy-Ansicht für den Agentenbereich: `osticket-pwa` ergänzt jetzt `viewport`-Angabe (fehlte auf allen Seiten außer der Anmeldung, deshalb war alles winzig) und ein Stylesheet `files/pwa/mobile.css` für schmale Bildschirme. Menüs sind wischbar, die Warteschlangen (Open, My Tickets, Closed) stehen direkt sichtbar, Tabellen scrollen seitlich, Formulare und Pop-ups passen sich der Breite an, Tippflächen sind größer. Der Desktop bleibt unverändert.

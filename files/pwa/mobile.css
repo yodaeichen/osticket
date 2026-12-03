@@ -2,7 +2,7 @@
    Greift nur bei schmalen Bildschirmen, der Desktop bleibt unverändert. */
 @media (max-width: 820px) {
   html { -webkit-text-size-adjust: 100%; }
-  body { font-size: 16px; }
+  body { font-size: 15px; }
   #container, #content, #header, #nav, #sub_nav, #footer, #pjax-container {
     width: auto !important; min-width: 0 !important; max-width: 100% !important; box-sizing: border-box;
   }
@@ -12,7 +12,7 @@
   /* Kopfzeile */
   #header { height: auto !important; padding: 6px 8px !important; }
   #header #logo img { max-height: 44px; width: auto; }
-  #header p#info { float: none !important; margin: 6px 0 0 !important; font-size: 14px; line-height: 1.8; }
+  #header p#info { float: none !important; margin: 6px 0 0 !important; font-size: 13px; line-height: 1.8; }
   #header p#info a { padding: 4px 6px; display: inline-block; }
 
   /* Hauptmenü: eine wischbare Zeile mit großen Tippflächen */
@@ -20,14 +20,14 @@
          -webkit-overflow-scrolling: touch; padding: 0 !important; margin: 0 !important; }
   #nav > li, #nav .active, #nav .inactive { float: none !important; flex: 0 0 auto; margin: 0 !important; height: auto !important;
          min-width: 0 !important; padding: 0 !important; line-height: 1.2 !important; }
-  #nav > li > a { display: block; padding: 12px 16px !important; font-size: 16px; line-height: 1.2; }
+  #nav > li > a { display: block; padding: 12px 16px !important; font-size: 15px; line-height: 1.2; }
   #nav li.inactive > ul, #nav li.inactive:hover > ul { display: none !important; } /* Hover-Untermenüs gibt es am Handy nicht */
 
   /* Warteschlangen-Leiste (Open, My Tickets, Closed ...): umbrechen statt abschneiden */
   #sub_nav { position: static !important; display: flex !important; flex-wrap: wrap; width: auto !important; height: auto !important;
              padding: 4px !important; margin: 0 !important; }
   #sub_nav > li { float: none !important; display: block; flex: 0 0 auto; }
-  #sub_nav > li > a { display: block; padding: 10px 12px 10px 34px !important; font-size: 16px; background-position: 8px center; }
+  #sub_nav > li > a { display: block; padding: 10px 12px 10px 34px !important; font-size: 15px; background-position: 8px center; }
   #customQ_nav, .jb-overflowmenu { width: auto !important; height: auto !important; max-width: 100% !important; }
   .jb-overflowmenu .jb-overflowmenu-helper-postion { position: static !important; }
   /* osTicket schiebt die Warteschlangen bei schmaler Breite in ein ⋮-Menü – hier stattdessen direkt anzeigen */
@@ -38,7 +38,7 @@
       width: auto !important; max-width: 100% !important; height: auto !important; margin: 0 !important; padding: 4px !important;
       background: #f7f7f7; border: 0 !important; box-shadow: none !important; }
   ul.jb-overflowmenu-menu-secondary > li { float: none !important; display: block !important; flex: 0 0 auto; }
-  ul.jb-overflowmenu-menu-secondary li a { display: block; padding: 10px 12px 10px 34px !important; font-size: 16px; background-position: 8px center; }
+  ul.jb-overflowmenu-menu-secondary li a { display: block; padding: 10px 12px 10px 34px !important; font-size: 15px; background-position: 8px center; }
 
   /* Suche und Werkzeugleisten */
   #basic_search, .pull-left, .pull-right { float: none !important; }
@@ -53,23 +53,23 @@
   /* Tabellen: seitlich wischen statt winzig werden */
   #pjax-container, #content form { max-width: 100%; }
   table.list { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; white-space: nowrap; width: 100% !important; }
-  table.list td, table.list th { padding: 10px 8px !important; font-size: 15px; }
-  table.list.queue { font-size: 15px; }
+  table.list td, table.list th { padding: 10px 8px !important; font-size: 14px; }
+  table.list.queue { font-size: 14px; }
 
   /* Formulare und Ticketansicht */
   input[type=text], input[type=password], input[type=email], input[type=search], input[type=number],
-  select, textarea { font-size: 16px !important; max-width: 100% !important; box-sizing: border-box; }
+  select, textarea { /* bleibt 16px: kleinere Eingabefelder lassen iOS-Safari beim Antippen hineinzoomen */ font-size: 16px !important; max-width: 100% !important; box-sizing: border-box; }
   textarea { width: 100% !important; }
   .form_table, table.form_table, table.custom-info, .tickets-form, #ticket_thread, .thread-body, .thread-entry {
     width: 100% !important; max-width: 100% !important; box-sizing: border-box;
   }
   table.form_table td, table.custom-info td { display: block; width: 100% !important; box-sizing: border-box; }
   .clear { clear: both; }
-  button, .button, input[type=submit], input[type=button], .action-button { min-height: 44px; font-size: 16px; padding: 8px 14px; }
+  button, .button, input[type=submit], input[type=button], .action-button { min-height: 44px; font-size: 15px; padding: 8px 14px; }
   .redactor-box, .redactor-editor { max-width: 100% !important; }
   img, iframe, pre { max-width: 100%; }
   pre { overflow-x: auto; }
-  #footer { padding: 8px !important; font-size: 13px; }
+  #footer { padding: 8px !important; font-size: 12px; }
 
   /* Pop-up-Fenster (Benutzer anlegen, Suche, Zuweisen ...): auf Bildschirmbreite begrenzen */
   .dialog, .dialog#popup, .dialog.size-normal, .dialog.size-large, .dialog.size-xl {
