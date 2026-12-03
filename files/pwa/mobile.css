@@ -1,0 +1,90 @@
+/* Mobile Ansicht für den osTicket-Agentenbereich (Teil von osticket-pwa).
+   Greift nur bei schmalen Bildschirmen, der Desktop bleibt unverändert. */
+@media (max-width: 820px) {
+  html { -webkit-text-size-adjust: 100%; }
+  body { font-size: 16px; }
+  #container, #content, #header, #nav, #sub_nav, #footer, #pjax-container {
+    width: auto !important; min-width: 0 !important; max-width: 100% !important; box-sizing: border-box;
+  }
+  #container { margin: 0 !important; }
+  #content { padding: 8px !important; }
+
+  /* Kopfzeile */
+  #header { height: auto !important; padding: 6px 8px !important; }
+  #header #logo img { max-height: 44px; width: auto; }
+  #header p#info { float: none !important; margin: 6px 0 0 !important; font-size: 14px; line-height: 1.8; }
+  #header p#info a { padding: 4px 6px; display: inline-block; }
+
+  /* Hauptmenü: eine wischbare Zeile mit großen Tippflächen */
+  #nav { display: flex !important; height: auto !important; overflow-x: auto; overflow-y: hidden; white-space: nowrap;
+         -webkit-overflow-scrolling: touch; padding: 0 !important; margin: 0 !important; }
+  #nav > li, #nav .active, #nav .inactive { float: none !important; flex: 0 0 auto; margin: 0 !important; height: auto !important;
+         min-width: 0 !important; padding: 0 !important; line-height: 1.2 !important; }
+  #nav > li > a { display: block; padding: 12px 16px !important; font-size: 16px; line-height: 1.2; }
+  #nav li.inactive > ul, #nav li.inactive:hover > ul { display: none !important; } /* Hover-Untermenüs gibt es am Handy nicht */
+
+  /* Warteschlangen-Leiste (Open, My Tickets, Closed ...): umbrechen statt abschneiden */
+  #sub_nav { position: static !important; display: flex !important; flex-wrap: wrap; width: auto !important; height: auto !important;
+             padding: 4px !important; margin: 0 !important; }
+  #sub_nav > li { float: none !important; display: block; flex: 0 0 auto; }
+  #sub_nav > li > a { display: block; padding: 10px 12px 10px 34px !important; font-size: 16px; background-position: 8px center; }
+  #customQ_nav, .jb-overflowmenu { width: auto !important; height: auto !important; max-width: 100% !important; }
+  .jb-overflowmenu .jb-overflowmenu-helper-postion { position: static !important; }
+  /* osTicket schiebt die Warteschlangen bei schmaler Breite in ein ⋮-Menü – hier stattdessen direkt anzeigen */
+  #customQ_nav { display: flex !important; flex-direction: column-reverse; }
+  .jb-overflowmenu-container { display: block !important; position: static !important; width: auto !important; height: auto !important; }
+  .jb-overflowmenu-menu-secondary-handle { display: none !important; }
+  ul.jb-overflowmenu-menu-secondary { display: flex !important; flex-wrap: wrap; position: static !important; visibility: visible !important;
+      width: auto !important; max-width: 100% !important; height: auto !important; margin: 0 !important; padding: 4px !important;
+      background: #f7f7f7; border: 0 !important; box-shadow: none !important; }
+  ul.jb-overflowmenu-menu-secondary > li { float: none !important; display: block !important; flex: 0 0 auto; }
+  ul.jb-overflowmenu-menu-secondary li a { display: block; padding: 10px 12px 10px 34px !important; font-size: 16px; background-position: 8px center; }
+
+  /* Suche und Werkzeugleisten */
+  #basic_search, .pull-left, .pull-right { float: none !important; }
+  #basic_search { display: block; padding: 6px 0; }
+  #basic_search .attached.input { display: flex; width: 100% !important; }
+  #basic_search .attached.input input[type=text] { flex: 1 1 auto; width: auto !important; min-width: 0; }
+  #basic_search .attached.input .attached.button, #basic_search .attached.input button { flex: 0 0 auto; }
+  .pull-right, .pull-left { max-width: 100%; }
+  .sticky.bar .content, .sticky.bar { height: auto !important; }
+  .customQ-dropdown { max-width: 92vw; }
+
+  /* Tabellen: seitlich wischen statt winzig werden */
+  #pjax-container, #content form { max-width: 100%; }
+  table.list { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; white-space: nowrap; width: 100% !important; }
+  table.list td, table.list th { padding: 10px 8px !important; font-size: 15px; }
+  table.list.queue { font-size: 15px; }
+
+  /* Formulare und Ticketansicht */
+  input[type=text], input[type=password], input[type=email], input[type=search], input[type=number],
+  select, textarea { font-size: 16px !important; max-width: 100% !important; box-sizing: border-box; }
+  textarea { width: 100% !important; }
+  .form_table, table.form_table, table.custom-info, .tickets-form, #ticket_thread, .thread-body, .thread-entry {
+    width: 100% !important; max-width: 100% !important; box-sizing: border-box;
+  }
+  table.form_table td, table.custom-info td { display: block; width: 100% !important; box-sizing: border-box; }
+  .clear { clear: both; }
+  button, .button, input[type=submit], input[type=button], .action-button { min-height: 44px; font-size: 16px; padding: 8px 14px; }
+  .redactor-box, .redactor-editor { max-width: 100% !important; }
+  img, iframe, pre { max-width: 100%; }
+  pre { overflow-x: auto; }
+  #footer { padding: 8px !important; font-size: 13px; }
+
+  /* Pop-up-Fenster (Benutzer anlegen, Suche, Zuweisen ...): auf Bildschirmbreite begrenzen */
+  .dialog, .dialog#popup, .dialog.size-normal, .dialog.size-large, .dialog.size-xl {
+    width: 96vw !important; max-width: 96vw !important; left: 2vw !important; right: auto !important;
+    top: 2vh !important; max-height: 94vh !important; overflow-y: auto !important; margin: 0 !important; transform: none !important;
+  }
+  .dialog .table td, .dialog table td { display: block; width: 100% !important; box-sizing: border-box; }
+
+  /* Breite Tabellen und Auswahlfelder */
+  table.dashboard-stats { display: block; overflow-x: auto; max-width: 100%; }
+  table.two-column, table.two-column > tbody, table.two-column > tbody > tr, table.two-column > tbody > tr > td,
+  table.form_table, table.settings_table { display: block; width: 100% !important; max-width: 100% !important; box-sizing: border-box; }
+  table.form_table thead, table.form_table tbody, table.form_table tr, table.form_table th { display: block; width: 100% !important; box-sizing: border-box; }
+  .select2-container, .select2-container .select2-selection { width: 100% !important; max-width: 100% !important; box-sizing: border-box; }
+  .select2-selection__rendered { max-width: 100% !important; box-sizing: border-box !important; overflow: hidden; text-overflow: ellipsis; padding-right: 26px !important; }
+  td, th { word-wrap: break-word; }
+  input[type=text], input[type=password], input[type=email] { width: 100% !important; }
+}

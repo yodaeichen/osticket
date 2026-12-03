@@ -90,6 +90,8 @@ Oder in einem vorhandenen Container: `osticket-restore /pfad/sicherung.tar.gz`. 
 osticket-pwa --logo /root/logo.png --name "Ticket" --color 1f4e79
 ```
 
+Dazu gehört eine **Handy-Ansicht** (`files/pwa/mobile.css`): Der Agentenbereich passt sich der Bildschirmbreite an (Menüs wischbar, Tabellen scrollen seitlich, Formulare und Pop-ups in voller Breite). Sie greift nur bei schmalen Bildschirmen. Anpassen: Datei ändern und `osticket-pwa --apply` ausführen.
+
 Danach auf dem Handy `https://<ihre-domain>/scp/login.php` öffnen und „Zum Startbildschirm hinzufügen“. Die Anpassung wird bei Updates automatisch erneuert. Ohne Logo wird ein Buchstaben-Icon erzeugt. Entfernen: `osticket-pwa --remove`.
 
 ## Hinter Nginx Proxy Manager / HTTPS

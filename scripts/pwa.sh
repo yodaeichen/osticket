@@ -77,21 +77,29 @@ cat > "$OST_WEB/scp/manifest.json" <<EOF
 }
 EOF
 
-SNIP="$(mktemp)"
-cat > "$SNIP" <<EOF
-<!-- $MARK:start -->
+# Handy-CSS bereitstellen (liegt außerhalb des osTicket-Codes im Projekt und wird bei jedem --apply neu kopiert)
+cp "$HERE/../files/pwa/mobile.css" "$OST_WEB/images/pwa/mobile.css"
+
+for f in "${HEADERS[@]}"; do
+  [ -f "$f" ] || { warn "Nicht gefunden: $f"; continue; }
+  grep -q '<head>' "$f" || { warn "Kein <head> in $f"; continue; }
+  SNIP="$(mktemp)"
+  {
+    echo "<!-- $MARK:start -->"
+    # Die Anmeldeseite hat bereits einen viewport-Eintrag, alle Seiten danach nicht
+    grep -qi 'name="viewport"' "$f" || echo '<meta name="viewport" content="width=device-width, initial-scale=1">'
+    cat <<EOS
 <link rel="manifest" href="/scp/manifest.json">
 <link rel="apple-touch-icon" href="/images/pwa/apple-touch-icon.png">
+<link rel="stylesheet" href="/images/pwa/mobile.css">
 <meta name="theme-color" content="#$PWA_COLOR">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="$PWA_NAME">
 <!-- $MARK:end -->
-EOF
-for f in "${HEADERS[@]}"; do
-  [ -f "$f" ] || { warn "Nicht gefunden: $f"; continue; }
-  grep -q '<head>' "$f" || { warn "Kein <head> in $f"; continue; }
+EOS
+  } > "$SNIP"
   sed -i "/<head>/r $SNIP" "$f"
+  rm -f "$SNIP"
 done
-rm -f "$SNIP"
 fix_perms
 log "PWA aktiv. Auf dem Smartphone: Seite /scp/login.php öffnen -> 'Zum Startbildschirm hinzufügen'."
