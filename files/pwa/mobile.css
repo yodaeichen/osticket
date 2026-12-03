@@ -92,4 +92,24 @@
   .select2-selection__rendered { max-width: 100% !important; box-sizing: border-box !important; overflow: hidden; text-overflow: ellipsis; padding-right: 26px !important; }
   td, th { word-wrap: break-word; }
   input[type=text], input[type=password], input[type=email] { width: 100% !important; }
+
+  /* 1.4.0 – aufgeräumte Bedienung */
+  #customQ_nav { display: flex !important; flex-flow: row wrap !important; width: 100% !important; max-width: 100% !important; gap: 0; padding: 0; }
+  #customQ_nav .jb-overflowmenu-container, #customQ_nav ul#sub_nav, #customQ_nav ul.jb-overflowmenu-menu-secondary { display: contents !important; }
+  #customQ_nav li { flex: 0 0 33.333% !important; width: 33.333% !important; max-width: 33.333% !important; box-sizing: border-box; min-width: 0; border-bottom: 1px solid #e3e3e3 !important; }
+  #customQ_nav ul.jb-overflowmenu-menu-secondary > li { order: 1; }
+  #customQ_nav > ul#sub_nav > li { order: 2; }
+  #customQ_nav li > a { display: block; padding: 11px 6px 11px 30px !important; background-position: 7px center !important; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+  #customQ_nav li > a i, #customQ_nav li > a:before { display: none !important; }
+  #customQ_nav li > a.active, #customQ_nav li.active > a { font-weight: bold; }
+  /* Werkzeugleiste: gleich hohe Tasten in einer Reihe */
+  .pull-right.flush-right, .sticky.bar .pull-right { display: flex; flex-wrap: wrap; gap: 6px; align-items: stretch; margin: 6px 0; }
+  .action-button, a.action-button, .action-buttons .action-button { height: 40px !important; min-width: 40px; margin: 0 !important; padding: 0 10px !important; display: inline-flex !important; align-items: center; justify-content: center; box-sizing: border-box; }
+  .action-button > span, .action-button .dropdown-toggle { display: inline-flex; align-items: center; height: 100%; }
+  /* Tabelle: weniger Luft, mehr Betreff */
+  table.list td, table.list th { padding: 6px 5px !important; }
+  table.list th a { white-space: nowrap; }
+  table.list td:nth-child(4) { min-width: 170px; }
+  table.list td:nth-child(4) a { word-break: break-word; }
+  table.list td .icon-paperclip, table.list td .icon-comments { vertical-align: middle; }
 }
