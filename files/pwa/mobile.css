@@ -9,11 +9,13 @@
   #container { margin: 0 !important; }
   #content { padding: 8px !important; }
 
-  /* Kopfzeile */
-  #header { height: auto !important; padding: 6px 8px !important; }
-  #header #logo img { max-height: 44px; width: auto; }
-  #header p#info { float: none !important; margin: 6px 0 0 !important; font-size: 13px; line-height: 1.8; }
-  #header p#info a { padding: 4px 6px; display: inline-block; }
+  /* Kopfzeile: Logo oben, darunter die Links (Begrüßungstext und Trennstriche entfallen) */
+  #header { height: auto !important; display: flex; flex-direction: column-reverse; padding: 0 !important; }
+  #logo { height: auto !important; max-width: 100% !important; padding: 6px 8px !important; }
+  #header #logo img { max-height: 56px !important; max-width: 70vw !important; width: auto !important; height: auto !important; }
+  #header p#info { float: none !important; margin: 0 !important; padding: 0 !important; font-size: 0; line-height: 1;
+                   display: flex; flex-wrap: wrap; justify-content: flex-end; background: #eee; border: 0 !important; border-bottom: 1px solid #ddd !important; }
+  #header p#info a { font-size: 14px; padding: 9px 12px !important; display: inline-block; border: 0 !important; }
 
   /* Hauptmenü: eine wischbare Zeile mit großen Tippflächen */
   #nav { display: flex !important; height: auto !important; overflow-x: auto; overflow-y: hidden; white-space: nowrap;
@@ -23,23 +25,22 @@
   #nav > li > a { display: block; padding: 12px 16px !important; font-size: 15px; line-height: 1.2; }
   #nav li.inactive > ul, #nav li.inactive:hover > ul { display: none !important; } /* Hover-Untermenüs gibt es am Handy nicht */
 
-  /* Warteschlangen-Leiste (Open, My Tickets, Closed ...): umbrechen statt abschneiden */
-  #sub_nav { position: static !important; display: flex !important; flex-wrap: wrap; width: auto !important; height: auto !important;
-             padding: 4px !important; margin: 0 !important; }
-  #sub_nav > li { float: none !important; display: block; flex: 0 0 auto; }
-  #sub_nav > li > a { display: block; padding: 10px 12px 10px 34px !important; font-size: 15px; background-position: 8px center; }
-  #customQ_nav, .jb-overflowmenu { width: auto !important; height: auto !important; max-width: 100% !important; }
+  /* Warteschlangen (Open, My Tickets, Closed) und Suche / Neues Ticket: kompakt, in einem Block */
+  #customQ_nav, .jb-overflowmenu { width: auto !important; max-width: 100% !important; height: auto !important; box-sizing: border-box; }
   .jb-overflowmenu .jb-overflowmenu-helper-postion { position: static !important; }
-  /* osTicket schiebt die Warteschlangen bei schmaler Breite in ein ⋮-Menü – hier stattdessen direkt anzeigen */
-  #customQ_nav { display: flex !important; flex-direction: column-reverse; }
-  .jb-overflowmenu-container { display: block !important; position: static !important; width: auto !important; height: auto !important; }
+  #customQ_nav { display: flex !important; flex-direction: row !important; flex-wrap: wrap; align-items: center; padding: 2px 4px; background: #f7f7f7; border-bottom: 1px solid #bebebe; }
+  #customQ_nav .jb-overflowmenu-container { order: 1; display: contents !important; }
+  #customQ_nav > ul#sub_nav { order: 2; }
   .jb-overflowmenu-menu-secondary-handle { display: none !important; }
-  ul.jb-overflowmenu-menu-secondary { display: flex !important; flex-wrap: wrap; position: static !important; visibility: visible !important;
-      width: auto !important; max-width: 100% !important; height: auto !important; margin: 0 !important; padding: 4px !important;
-      background: #f7f7f7; border: 0 !important; box-shadow: none !important; }
-  ul.jb-overflowmenu-menu-secondary > li { float: none !important; display: block !important; flex: 0 0 auto; }
-  ul.jb-overflowmenu-menu-secondary li a { display: block; padding: 10px 12px 10px 34px !important; font-size: 15px; background-position: 8px center; }
-
+  #sub_nav, ul.jb-overflowmenu-menu-secondary { position: static !important; display: flex !important; flex-wrap: wrap; visibility: visible !important;
+      width: auto !important; max-width: 100% !important; height: auto !important; margin: 0 !important; padding: 0 !important;
+      background: none !important; border: 0 !important; box-shadow: none !important; }
+  #sub_nav > li, ul.jb-overflowmenu-menu-secondary > li { float: none !important; display: block !important; flex: 0 0 auto; }
+  #sub_nav > li > a, ul.jb-overflowmenu-menu-secondary li a { display: block; padding: 8px 10px 8px 28px !important; font-size: 14px; line-height: 20px;
+      background-position: 6px center; border: 0 !important; height: auto !important; }
+  #sub_nav > li, ul.jb-overflowmenu-menu-secondary > li { padding: 0 !important; margin: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+  ul.jb-overflowmenu-menu-secondary li.item:before { display: none !important; }
+  #sub_nav i.icon-sort-down, ul.jb-overflowmenu-menu-secondary i.icon-sort-down { display: none; }
   /* Suche und Werkzeugleisten */
   #basic_search, .pull-left, .pull-right { float: none !important; }
   #basic_search { display: block; padding: 6px 0; }
@@ -50,11 +51,12 @@
   .sticky.bar .content, .sticky.bar { height: auto !important; }
   .customQ-dropdown { max-width: 92vw; }
 
-  /* Tabellen: seitlich wischen statt winzig werden */
+  /* Tabellen: seitlich wischbar; nur der Betreff (4. Spalte) darf umbrechen und hat eine Mindestbreite */
   #pjax-container, #content form { max-width: 100%; }
-  table.list { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; white-space: nowrap; width: 100% !important; }
-  table.list td, table.list th { padding: 10px 8px !important; font-size: 14px; }
-  table.list.queue { font-size: 14px; }
+  table.list { display: block !important; overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100% !important; white-space: nowrap; }
+  table.list td, table.list th { padding: 8px 7px !important; font-size: 13px; line-height: 1.3; vertical-align: top; }
+  table.list td:nth-child(4) { white-space: normal; min-width: 190px; max-width: 260px; }
+  table.list.queue { font-size: 13px; }
 
   /* Formulare und Ticketansicht */
   input[type=text], input[type=password], input[type=email], input[type=search], input[type=number],
@@ -65,7 +67,10 @@
   }
   table.form_table td, table.custom-info td { display: block; width: 100% !important; box-sizing: border-box; }
   .clear { clear: both; }
-  button, .button, input[type=submit], input[type=button], .action-button { min-height: 44px; font-size: 15px; padding: 8px 14px; }
+  button, .button, input[type=submit], input[type=button] { min-height: 40px; font-size: 15px; padding: 8px 14px; }
+  .action-button, a.action-button { min-height: 0 !important; height: auto !important; line-height: 1.2 !important; padding: 9px 11px !important; margin: 0 6px 6px 0 !important; float: none !important; display: inline-block; }
+  .action-button i { line-height: 1.2; }
+  .pull-right.flush-right, .pull-right { text-align: left; }
   .redactor-box, .redactor-editor { max-width: 100% !important; }
   img, iframe, pre { max-width: 100%; }
   pre { overflow-x: auto; }

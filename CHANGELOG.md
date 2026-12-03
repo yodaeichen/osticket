@@ -3,6 +3,10 @@
 Die Versionsnummer steht in `VERSION` – bei jeder Veröffentlichung dort und hier erhöhen.
 Die getestete osTicket-Version steht in `OSTICKET_VERSION`.
 
+## 1.3.2
+
+- Handy-Ansicht überarbeitet nach Test auf echtem Android-Gerät: Kopfzeile (Logo oben, Links darunter), Warteschlangen-Menü kompakt in zwei Zeilen statt drei, kleinere Symbol-Schaltflächen, Betreff-Spalte bricht um, kein seitliches Überlaufen der Seite.
+
 ## 1.3.1
 
 - Handy-Ansicht: Schrift in Text, Menüs, Tabellen und Schaltflächen eine Stufe (1 px) kleiner. Eingabefelder bleiben bei 16 px, damit iOS-Safari beim Antippen nicht hineinzoomt.
