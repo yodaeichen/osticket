@@ -50,7 +50,7 @@ if [ "$(cd "$HERE/.." && pwd)" != "$APP_DIR" ]; then
   mkdir -p "$APP_DIR"; cp -a "$HERE/../." "$APP_DIR/"
 fi
 chmod +x "$APP_DIR"/scripts/*.sh
-for c in backup restore update pwa proxy upload; do ln -sf "$APP_DIR/scripts/$c.sh" "/usr/local/bin/osticket-$c"; done
+for c in backup restore update pwa proxy upload zeit; do ln -sf "$APP_DIR/scripts/$c.sh" "/usr/local/bin/osticket-$c"; done
 
 mkdir -p "$OST_BASE"
 fetch_ost "$OSTV" "$OST_WEB"
@@ -139,4 +139,4 @@ ACC=/root/osticket-zugang.txt
 } > "$ACC"; chmod 600 "$ACC"
 
 log "Fertig!  Agentenbereich: http://$IP/scp/   Benutzer: $AU   Passwort: $AP"
-log "Zugangsdaten gespeichert in $ACC. Befehle: osticket-backup, osticket-restore, osticket-update, osticket-pwa"
+log "Zugangsdaten gespeichert in $ACC. Befehle: osticket-backup, osticket-restore, osticket-update, osticket-pwa, osticket-zeit"

@@ -36,6 +36,7 @@ Am Ende werden Adresse und Zugangsdaten angezeigt (auch in `/root/osticket-zugan
 | `osticket-restore <Datei>` | Sicherung einspielen |
 | `osticket-update` | Skripte + osTicket aktualisieren (mit Sicherung und Rollback) |
 | `osticket-pwa --logo logo.png` | Smartphone-App aktivieren |
+| `osticket-zeit --apply` | Zeiterfassung aktivieren (`--remove` schaltet sie ab) |
 | `osticket-upload on` | Temporäre Upload-Seite für Plugins/Sprachpakete (nur intern) |
 | `osticket-proxy <IP>` | Reverse Proxy (NPM) als vertrauenswürdig eintragen |
 
@@ -93,6 +94,19 @@ osticket-pwa --logo /root/logo.png --name "Ticket" --color 1f4e79
 Dazu gehört eine **Handy-Ansicht** (`files/pwa/mobile.css`): Der Agentenbereich passt sich der Bildschirmbreite an (Menüs wischbar, Tabellen scrollen seitlich, Formulare und Pop-ups in voller Breite). Sie greift nur bei schmalen Bildschirmen. Anpassen: Datei ändern und `osticket-pwa --apply` ausführen.
 
 Danach auf dem Handy `https://<ihre-domain>/scp/login.php` öffnen und „Zum Startbildschirm hinzufügen“. Die Anpassung wird bei Updates automatisch erneuert. Ohne Logo wird ein Buchstaben-Icon erzeugt. Entfernen: `osticket-pwa --remove`.
+
+## Zeiterfassung
+
+```bash
+osticket-zeit --apply
+```
+
+Im Agentenbereich erscheint der Menüpunkt **Zeit** (und im geöffneten Ticket die Schaltfläche „Zeit buchen“).
+
+- **Buchen:** Datum, Dauer, Projekt, optional Ticket-Nummer, Ort (Remote, Vor Ort, Telefon, Büro), abrechenbar ja/nein und Notiz. Die Dauer versteht `1:30`, `90` (Minuten), `1,5` (Stunden) und `2h30`. Zusätzlich gibt es einen Timer (Start/Stopp). Eigene Buchungen lassen sich ändern und löschen, Administratoren können alle ändern.
+- **Projekte** (nur Administratoren): Name, Kunde, Stundensatz, „standardmäßig abrechenbar“, aktiv. Ein Projekt „Support / Tickets“ wird automatisch angelegt. Der Stundensatz wird bei jeder Buchung festgehalten – eine spätere Änderung gilt nur für neue Buchungen, damit bereits erstellte Abrechnungen stimmen bleiben.
+- **Auswertung:** Zeitraum, Projekt, Person und abrechenbar/intern filtern. Es gibt Summen je Projekt und Person (Stunden, abrechenbare Stunden, Betrag), je Monat und die Einzelbuchungen, dazu den **CSV-Export** für Excel/Buchhaltung (Semikolon, deutsches Zahlenformat). Alle Agenten sehen alle Buchungen.
+- **Daten:** Eigene Tabellen `zeit_project`, `zeit_entry`, `zeit_timer` in der osTicket-Datenbank. Sie werden beim ersten Aufruf angelegt und sind in jeder Sicherung enthalten. Nach osTicket-Updates wird die Zeiterfassung automatisch erneut eingebunden. Abschalten: `osticket-zeit --remove` (die erfassten Zeiten bleiben erhalten).
 
 ## Hinter Nginx Proxy Manager / HTTPS
 

@@ -3,6 +3,11 @@
 Die Versionsnummer steht in `VERSION` – bei jeder Veröffentlichung dort und hier erhöhen.
 Die getestete osTicket-Version steht in `OSTICKET_VERSION`.
 
+## 1.5.0
+
+- Neu: Zeiterfassung (`osticket-zeit --apply`). Menüpunkt „Zeit“ im Agentenbereich mit Buchen (Dauer, Projekt, optional Ticket, Ort, abrechenbar, Notiz, Timer), Projektverwaltung mit Stundensatz, Auswertung je Projekt/Person/Monat mit Beträgen und CSV-Export. Eigene Datenbanktabellen, in der Sicherung enthalten, wird bei Updates automatisch erneut eingebunden.
+- `osticket-update` erneuert Handy-Ansicht und Zeiterfassung jetzt zuverlässig an einer Stelle.
+
 ## 1.4.0
 
 - Handy-Ansicht: Warteschlangen als gleich breite Kacheln (3 pro Zeile), Werkzeugleiste mit gleich hohen Tasten in einer Reihe, kompaktere Tabelle mit mehr Platz für den Betreff.

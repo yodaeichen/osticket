@@ -38,18 +38,26 @@ if [ "$NO_SELF" != 1 ]; then
 fi
 [ "$ONLY_SCRIPTS" = 1 ] && exit 0
 
+# Zusatzfunktionen (PWA/Handy-Ansicht, Zeiterfassung) nach einem Update bzw. mit neuen Skriptdateien erneut einspielen
+reapply_addons() {
+  [ -f "$PWA_DIR/pwa.conf" ] && { "$HERE/pwa.sh" --apply || warn "PWA konnte nicht erneuert werden."; }
+  [ -f "$PWA_DIR/zeit.on" ] && { "$HERE/zeit.sh" --apply || warn "Zeiterfassung konnte nicht erneuert werden."; }
+  return 0
+}
+
 # Standard-Zeitplan der Sicherung bei jedem Update neu anlegen (auch bei bereits aktueller Version)
 "$HERE/backup.sh" --install-cron
 "$HERE/upload.sh" --install-cron
 ln -sf "$APP_DIR/scripts/proxy.sh" /usr/local/bin/osticket-proxy 2>/dev/null || true
 ln -sf "$APP_DIR/scripts/upload.sh" /usr/local/bin/osticket-upload 2>/dev/null || true
+ln -sf "$APP_DIR/scripts/zeit.sh" /usr/local/bin/osticket-zeit 2>/dev/null || true
 
 TARGET="${TARGET:-$(tr -d '[:space:]' < "$APP_DIR/OSTICKET_VERSION")}"
 CUR="$(ost_version)"; CUR="v${CUR#v}"
 log "osTicket installiert: $CUR, Ziel: $TARGET"
 if [ "$CUR" = "$TARGET" ]; then
   log "osTicket bereits aktuell."
-  [ -f "$PWA_DIR/pwa.conf" ] && "$HERE/pwa.sh" --apply || true   # neues Handy-CSS auch ohne osTicket-Update einspielen
+  reapply_addons   # neues Handy-CSS und Zeiterfassung auch ohne osTicket-Update einspielen
   exit 0
 fi
 
@@ -80,7 +88,7 @@ if ! (cd "$OST_WEB" && php manage.php upgrade); then
   die "Zurückgerollt. Datenbank ggf. mit osticket-restore $("$HERE/backup.sh" --print) wiederherstellen."
 fi
 
-[ -f "$PWA_DIR/pwa.conf" ] && "$HERE/pwa.sh" --apply || true
+reapply_addons
 command -v systemctl >/dev/null 2>&1 && systemctl start apache2 2>/dev/null || true
 check_proxy_config
 log "osTicket ist jetzt auf $(ost_version). Alter Code liegt in $OLD (kann später gelöscht werden)."
