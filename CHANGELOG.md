@@ -3,6 +3,10 @@
 Die Versionsnummer steht in `VERSION` – bei jeder Veröffentlichung dort und hier erhöhen.
 Die getestete osTicket-Version steht in `OSTICKET_VERSION`.
 
+## 1.7.5
+
+- Neu: `osticket-deutsch` ergänzt fehlende Übersetzungen im Sprachpaket (Dashboard-Legende created/closed/overdue ..., Zeitspannen wie "Up to today") und installiert bei Bedarf php-intl für deutsche Datumsangaben. Das Paket wird vorher als `de.phar.bak-vor-deutsch` gesichert.
+
 ## 1.7.4
 
 - Fix: Spaltenüberschriften der Ticket-Warteschlangen (Last Updated, Assigned To ...) werden ebenfalls übersetzt.

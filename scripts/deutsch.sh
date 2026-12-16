@@ -47,11 +47,22 @@ if [ "$DRY" = 1 ]; then
   log "Prüfung (es wird nichts geändert):"
   python3 "$HERE/../files/deutsch/deutsch.py" --en "$I18N/en_US" --de "$TMP/pack" --prefix "$PREFIX" --lang "$LANGCODE" \
     --defaults-file "$DB_CNF" --db "$DBNAME" --dry-run
+  N="$(php -d phar.readonly=0 "$HERE/../files/deutsch/ergaenzung.php" "$PACK" --dry-run 2>/dev/null || echo 0)"
+  printf '  %-23s %s würden ergänzt\n' "Fehlende Übersetzungen:" "${N:-0}"
   exit 0
 fi
 
 log "Sicherung vor der Umstellung ..."
 "$HERE/backup.sh" --quiet || warn "Sicherung nicht möglich – fahre trotzdem fort."
+log "Ergänze fehlende Übersetzungen im Sprachpaket (Dashboard-Legende, Zeitspannen) ..."
+[ -f "$PACK" ] && cp -n "$PACK" "$PACK.bak-vor-deutsch" 2>/dev/null
+N="$(php -d phar.readonly=0 "$HERE/../files/deutsch/ergaenzung.php" "$PACK" 2>/dev/null)" || warn "Sprachpaket konnte nicht ergänzt werden."
+log "  ${N:-0} Texte ergänzt."
+# PHP-Erweiterung intl: ohne sie erscheinen Datumsangaben englisch ("November 16, 2026")
+if ! php -m | grep -qi '^intl$'; then
+  log "Installiere php-intl (deutsche Datumsangaben) ..."
+  DEBIAN_FRONTEND=noninteractive apt-get install -y -qq php-intl >/dev/null 2>&1 || warn "php-intl konnte nicht installiert werden."
+fi
 log "Stelle Hilfethemen, Formulare, Warteschlangen, Status und weitere Texte auf Deutsch um ..."
 python3 "$HERE/../files/deutsch/deutsch.py" --en "$I18N/en_US" --de "$TMP/pack" --prefix "$PREFIX" --lang "$LANGCODE" \
   --defaults-file "$DB_CNF" --db "$DBNAME"
