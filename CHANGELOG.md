@@ -3,6 +3,10 @@
 Die Versionsnummer steht in `VERSION` – bei jeder Veröffentlichung dort und hier erhöhen.
 Die getestete osTicket-Version steht in `OSTICKET_VERSION`.
 
+## 1.7.4
+
+- Fix: Spaltenüberschriften der Ticket-Warteschlangen (Last Updated, Assigned To ...) werden ebenfalls übersetzt.
+
 ## 1.7.3
 
 - Fix: Das echte deutsche Sprachpaket ist kein gültiges YAML (Kommentare und `---` mitten in Listeneinträgen); es wird jetzt bereinigt gelesen.

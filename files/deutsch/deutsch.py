@@ -121,6 +121,28 @@ simple_by_id('Ticket-Status', 'ticket_status.yaml', P + 'ticket_status', 'id', '
 simple_by_id('Prioritäten', 'priority.yaml', P + 'ticket_priority', 'priority_id', 'priority_id', 'priority_desc', 'priority_desc')
 simple_by_id('Service-Level', 'sla.yaml', P + 'sla', 'id', 'id', 'name', 'name', [('notes', 'notes')])
 simple_by_id('Warteschlangen', 'queue.yaml', P + 'queue', 'id', 'id', 'title', 'title')
+
+def queue_headings():
+    en, de = load(a.en, 'queue.yaml'), load(a.de, 'queue.yaml')
+    if not isinstance(en, list) or not isinstance(de, list):
+        return
+    for n, e in enumerate(en):
+        if not isinstance(e, dict) or 'id' not in e:
+            continue
+        d = next((x for x in de if isinstance(x, dict) and x.get('id') == e['id']), None)
+        if d is None and len(en) == len(de) and isinstance(de[n], dict):
+            d = de[n]
+        if d is None:
+            continue
+        dcols = {c.get('column_id'): c for c in d.get('columns') or [] if isinstance(c, dict)}
+        for c in e.get('columns') or []:
+            dc = dcols.get(c.get('column_id'))
+            if dc and c.get('heading') and dc.get('heading') and dc['heading'] != c['heading']:
+                add('Spaltenüberschriften', P + 'queue_columns', {'heading': dc['heading']},
+                    {'queue_id': e['id'], 'column_id': c['column_id'], 'heading': c['heading']})
+
+
+queue_headings()
 simple_by_id('Warteschlangen-Spalten', 'queue_column.yaml', P + 'queue_column', 'id', 'id', 'name', 'name')
 simple_by_id('Rollen', 'role.yaml', P + 'role', 'id', 'id', 'name', 'name', [('notes', 'notes')])
 
