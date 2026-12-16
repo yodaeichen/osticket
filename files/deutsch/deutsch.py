@@ -32,12 +32,12 @@ def load(base, rel):
         try:
             docs = [d for d in yaml.safe_load_all(text) if d not in (None, '', [], {})]
         except yaml.YAMLError:
-            # Kopfteil ohne '#' überspringen: ab erstem '---' bzw. erstem Listeneintrag lesen
-            lines = text.splitlines()
-            start = next((i for i, l in enumerate(lines) if l.strip() == '---'), None)
-            if start is None:
-                start = next((i for i, l in enumerate(lines) if l.startswith('- ')), 0)
-            docs = [d for d in yaml.safe_load_all('\n'.join(lines[start:])) if d not in (None, '', [], {})]
+            # Sprachpakete sind teils kein gültiges YAML ("- " + Kommentare + "---" + Felder):
+            # Kommentarzeilen am Rand und "---" entfernen, dann erneut lesen
+            import re
+            cleaned = [l for l in text.splitlines()
+                       if l.strip() != '---' and not re.match(r'^ {0,2}#', l)]
+            docs = [d for d in yaml.safe_load_all('\n'.join(cleaned)) if d not in (None, '', [], {})]
         if not docs:
             return None
         if len(docs) == 1:
