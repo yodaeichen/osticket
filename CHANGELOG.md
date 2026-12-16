@@ -3,6 +3,11 @@
 Die Versionsnummer steht in `VERSION` – bei jeder Veröffentlichung dort und hier erhöhen.
 Die getestete osTicket-Version steht in `OSTICKET_VERSION`.
 
+## 1.9.0
+
+- Neu: Unter der Ticketliste (Tickets → Offen/Meine Tickets/...) erscheint eine Wochenübersicht je Agent: gebuchte Zeit heute und in der Woche (aus der Zeiterfassung) sowie Online-Zeit heute und in der Woche.
+- Online-Zeit = aktive Nutzung: Die Seite muss sichtbar sein und in den letzten 2 Minuten bedient worden sein (Herzschlag je Minute an `zeit.php?api=hb`, Tabelle `zeit_presence`). Gemessen wird ab dem Update.
+
 ## 1.8.1
 
 - Fix: osticket-dashboard erkennt auch `ThreadEventType::getIds()` (osTicket 1.18.x).

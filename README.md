@@ -112,6 +112,10 @@ Im Agentenbereich erscheint der Menüpunkt **Zeit** (direkt hinter „Tickets“
 - **Auswertung:** Zeitraum, Projekt, Person und abrechenbar/intern filtern. Es gibt Summen je Projekt/Aufgabe und Person (Stunden, abrechenbare Stunden, Betrag), je Monat und die Einzelbuchungen, dazu den **CSV-Export** für Excel/Buchhaltung (Semikolon, deutsches Zahlenformat). Alle Agenten sehen alle Buchungen (inklusive Ticket-Nummer und Betreff).
 - **Daten:** Eigene Tabellen `zeit_project`, `zeit_entry`, `zeit_timer` in der osTicket-Datenbank. Sie werden beim ersten Aufruf angelegt und sind in jeder Sicherung enthalten. Nach osTicket-Updates wird die Zeiterfassung automatisch erneut eingebunden. Abschalten: `osticket-zeit --remove` (die erfassten Zeiten bleiben erhalten).
 
+### Wochenübersicht unter der Ticketliste
+
+Unter der Ticketliste zeigt eine Tabelle je Agent die gebuchte Zeit (heute / Woche, Montag bis Sonntag) und die Online-Zeit. Die Online-Zeit gibt es in osTicket von Haus aus nicht; sie wird gemessen, solange das Ticketsystem im Browser sichtbar ist und in den letzten 2 Minuten bedient wurde (Mausbewegung, Tastendruck, Klick, Scrollen). Eine offen gelassene Seite zählt nicht. Die Werte beginnen ab dem Update. Hinweis: Eine Erfassung der Nutzungszeit je Person kann mitbestimmungs- bzw. datenschutzrelevant sein – ggf. vorher mit den Beteiligten abstimmen.
+
 ## Komplett auf Deutsch
 
 Das deutsche Sprachpaket übersetzt die Oberfläche, aber nicht die Daten, die osTicket bei der Installation auf Englisch in die Datenbank schreibt (Hilfethemen, Formularfelder, Warteschlangen, Status, E-Mail-Vorlagen ...). Dafür gibt es:

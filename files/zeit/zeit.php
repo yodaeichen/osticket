@@ -51,7 +51,7 @@ function col_exists($t, $c) { $r = db_query("SHOW COLUMNS FROM $t LIKE '$c'"); r
 function add_col($t, $c, $def) { if (!col_exists($t, $c)) db_query("ALTER TABLE $t ADD COLUMN $c $def"); }
 
 function zeit_schema() {
-    if (!empty($_SESSION['zeit_schema']) && $_SESSION['zeit_schema'] == 2) return;
+    if (!empty($_SESSION['zeit_schema']) && $_SESSION['zeit_schema'] == 3) return;
     $r = db_query("SHOW TABLES LIKE '" . str_replace('_', '\\_', zt('entry')) . "'");
     $fresh = !($r && db_num_rows($r));
     db_query("CREATE TABLE IF NOT EXISTS " . zt('project') . " (id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
@@ -76,9 +76,51 @@ function zeit_schema() {
     add_col(zt('timer'), 'project_text', "VARCHAR(160) NOT NULL DEFAULT ''");
     add_col(zt('timer'), 'ticket_text', "VARCHAR(160) NOT NULL DEFAULT ''");
     if ($fresh) db_query("INSERT INTO " . zt('project') . " (name, customer, rate, billable, active, created) VALUES ('Support / Tickets', '', 0, 0, 1, NOW())");
-    $_SESSION['zeit_schema'] = 2;
+    // Online-Zeit (ab 1.9.0): Sekunden aktiver Nutzung je Agent und Tag
+    db_query("CREATE TABLE IF NOT EXISTS " . zt('presence') . " (staff_id INT UNSIGNED NOT NULL, day DATE NOT NULL,
+        seconds INT UNSIGNED NOT NULL DEFAULT 0, first_ts BIGINT UNSIGNED NOT NULL DEFAULT 0, last_ts BIGINT UNSIGNED NOT NULL DEFAULT 0,
+        PRIMARY KEY (staff_id, day)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    $_SESSION['zeit_schema'] = 3;
 }
 zeit_schema();
+
+/* ---------- Schnittstellen für die Ticketübersicht (Herzschlag und Wochenübersicht) ---------- */
+if (isset($_GET['api'])) {
+    $meId = (int)$thisstaff->getId();
+    if ($_GET['api'] == 'hb') {            // Herzschlag: zählt aktive Nutzungszeit (max. 150 s pro Schlag)
+        $now = time(); $day = date('Y-m-d');
+        $p = row1("SELECT seconds, last_ts FROM " . zt('presence') . " WHERE staff_id=$meId AND day='$day'");
+        if (!$p) db_query("INSERT IGNORE INTO " . zt('presence') . " (staff_id, day, seconds, first_ts, last_ts) VALUES ($meId, '$day', 0, $now, $now)");
+        else {
+            $gap = $now - (int)$p['last_ts'];
+            $add = ($gap > 0 && $gap <= 150) ? $gap : 0;
+            db_query("UPDATE " . zt('presence') . " SET seconds=seconds+$add, last_ts=$now WHERE staff_id=$meId AND day='$day'");
+        }
+        header('Cache-Control: no-store'); http_response_code(204); exit;
+    }
+    if ($_GET['api'] == 'week') {          // HTML-Baustein: gebuchte Zeit und Online-Zeit je Agent
+        $mon = date('Y-m-d', strtotime('monday this week')); $sun = date('Y-m-d', strtotime('sunday this week')); $today = date('Y-m-d');
+        $book = array(); $on = array();
+        foreach (rows("SELECT staff_id, SUM(minutes) m, SUM(CASE WHEN work_date='$today' THEN minutes ELSE 0 END) t FROM " . zt('entry') . " WHERE work_date BETWEEN '$mon' AND '$sun' GROUP BY staff_id") as $r) $book[$r['staff_id']] = $r;
+        foreach (rows("SELECT staff_id, SUM(seconds) s, SUM(CASE WHEN day='$today' THEN seconds ELSE 0 END) t FROM " . zt('presence') . " WHERE day BETWEEN '$mon' AND '$sun' GROUP BY staff_id") as $r) $on[$r['staff_id']] = $r;
+        $first = row1("SELECT MIN(day) d FROM " . zt('presence'));
+        $out = '<h3 style="margin:0 0 6px">Zeiten diese Woche <span style="font-weight:normal;font-size:12px;color:#666">(' . de_date($mon) . ' – ' . de_date($sun) . ')</span></h3>'
+            . '<div style="overflow-x:auto"><table class="list" width="100%" style="margin:0"><thead><tr><th>Agent</th><th style="text-align:right">Gebucht heute</th><th style="text-align:right">Gebucht Woche</th><th style="text-align:right">Online heute</th><th style="text-align:right">Online Woche</th></tr></thead><tbody>';
+        $sumB = $sumO = 0;
+        foreach (rows("SELECT staff_id, CONCAT(firstname,' ',lastname) AS name FROM " . STAFF_TABLE . " WHERE isactive=1 ORDER BY firstname, lastname") as $st) {
+            $id = $st['staff_id']; $bm = (int)@$book[$id]['m']; $bt = (int)@$book[$id]['t']; $os = (int)@$on[$id]['s']; $ot = (int)@$on[$id]['t'];
+            if (!$bm && !$os && $id != $meId) continue;
+            $sumB += $bm; $sumO += $os;
+            $out .= '<tr' . ($id == $meId ? ' style="font-weight:bold"' : '') . '><td>' . h($st['name']) . '</td><td style="text-align:right">' . ($bt ? hm($bt) . ' h' : '–') . '</td><td style="text-align:right">' . ($bm ? hm($bm) . ' h' : '–')
+                . '</td><td style="text-align:right">' . ($ot ? hm(intdiv($ot, 60)) . ' h' : '–') . '</td><td style="text-align:right">' . ($os ? hm(intdiv($os, 60)) . ' h' : '–') . '</td></tr>';
+        }
+        $out .= '<tr style="background:#f2f2f2"><td><b>Summe</b></td><td></td><td style="text-align:right"><b>' . hm($sumB) . ' h</b></td><td></td><td style="text-align:right"><b>' . hm(intdiv($sumO, 60)) . ' h</b></td></tr></tbody></table></div>'
+            . '<p style="margin:4px 0 0;font-size:12px;color:#666">Online = aktive Nutzung des Ticketsystems (Seite offen und bedient)'
+            . ($first && $first['d'] ? ', gemessen seit ' . de_date($first['d']) : '') . '. <a href="zeit.php?tab=report">Zur Auswertung</a></p>';
+        header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: no-store'); echo $out; exit;
+    }
+    http_response_code(404); exit;
+}
 
 /* Hilfethemen von osTicket automatisch als Projekte/Aufgaben übernehmen */
 function topic_path($t, $id, $depth = 0) {
