@@ -328,6 +328,17 @@ function place_options($pl, $sel = 'remote') {
  .zeit .btnrow { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; align-items:stretch; }
  .zeit .btnrow .button, .zeit .btnrow a.button, .zeit .btnrow button { margin:0 !important; min-height:40px; display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; padding:0 14px; text-decoration:none; }
  .zeit table.list { background:#fff; width:auto; min-width:100%; }
+ .zeit table.zwrap { display:table !important; width:100% !important; min-width:0; table-layout:auto; overflow:visible; }
+ .zeit table.zwrap td, .zeit table.zwrap th { white-space:normal !important; overflow-wrap:anywhere; vertical-align:top; padding:5px 6px; font-size:13px; }
+ .zeit table.zwrap td.nw, .zeit table.zwrap th.nw { white-space:nowrap !important; overflow-wrap:normal; }
+ @media (max-width:720px) {
+  .zeit table.zwrap thead { display:none; }
+  .zeit table.zwrap, .zeit table.zwrap tbody { display:block !important; }
+  .zeit table.zwrap tr { display:block; margin:0 0 10px; border:1px solid #cfd8e3; border-radius:4px; background:#fff; padding:4px 0; }
+  .zeit table.zwrap td { display:block; background:transparent !important; border:0 !important; padding:2px 10px; white-space:normal !important; text-align:left !important; }
+  .zeit table.zwrap td[data-l]::before { content:attr(data-l) ": "; color:#777; font-weight:normal; }
+  .zeit table.zwrap td:empty { display:none; }
+ }
  .zeit-timer { background:#fff8e1; border-color:#f0d58a; }
 </style>
 <div class="zeit">
@@ -418,14 +429,14 @@ if ($ztab == 'book') {
     $list = rows(entry_sql($mine ? "e.staff_id=$me" : '1=1', 'e.work_date DESC, e.id DESC', 'LIMIT 40'));
     echo '<p><a href="zeit.php' . ($mine ? '?all=1' : '') . '">' . ($mine ? 'Alle Buchungen des Teams zeigen' : 'Nur meine zeigen') . '</a></p>';
     if (!$list) echo '<p><em>Noch keine Buchungen.</em></p>'; else { ?>
-<div class="zeit-scroll"><table class="list" width="100%"><thead><tr><th>Datum</th><?php if (!$mine) echo '<th>Person</th>'; ?><th>Projekt / Aufgabe</th><th>Ticket</th><th class="num">Dauer</th><th>Ort</th><th>Abr.</th><th>Notiz</th><th></th></tr></thead><tbody>
+<div><table class="list zwrap" width="100%"><thead><tr><th>Datum</th><?php if (!$mine) echo '<th>Person</th>'; ?><th>Projekt / Aufgabe</th><th>Ticket</th><th class="num">Dauer</th><th>Ort</th><th>Abr.</th><th>Notiz</th><th></th></tr></thead><tbody>
 <?php foreach ($list as $e) { $can = ($e['staff_id'] == $me || $isAdmin); ?>
-<tr><td><?php echo de_date($e['work_date']); ?></td><?php if (!$mine) echo '<td>' . h($e['person']) . '</td>'; ?>
- <td><?php echo h($e['project']); ?></td><td><?php echo h(tdisp($e)); ?></td>
- <td class="num"><?php echo hm($e['minutes']); ?></td><td><?php echo h(isset($pl[$e['place']]) ? $pl[$e['place']] : $e['place']); ?></td>
- <td><?php echo $e['billable'] ? 'ja' : 'nein'; ?></td>
- <td style="white-space:normal;min-width:160px"><?php echo h(short($e['note'], 120)); ?></td>
- <td><?php if ($can) { ?><a href="zeit.php?edit=<?php echo (int)$e['id']; ?>">ändern</a>
+<tr><td data-l="Datum" class="nw"><?php echo de_date($e['work_date']); ?></td><?php if (!$mine) echo '<td data-l="Person">' . h($e['person']) . '</td>'; ?>
+ <td data-l="Projekt"><?php echo h($e['project']); ?></td><td data-l="Ticket"><?php echo h(tdisp($e)); ?></td>
+ <td data-l="Dauer" class="num nw"><?php echo hm($e['minutes']); ?></td><td data-l="Ort"><?php echo h(isset($pl[$e['place']]) ? $pl[$e['place']] : $e['place']); ?></td>
+ <td data-l="Abrechenbar" class="nw"><?php echo $e['billable'] ? 'ja' : 'nein'; ?></td>
+ <td data-l="Notiz"><?php echo h(short($e['note'], 120)); ?></td>
+ <td class="nw"><?php if ($can) { ?><a href="zeit.php?edit=<?php echo (int)$e['id']; ?>">ändern</a>
   <form method="post" action="zeit.php" style="display:inline" onsubmit="return confirm('Buchung löschen?');"><?php csrf_token(); ?>
   <input type="hidden" name="do" value="del_entry"><input type="hidden" name="id" value="<?php echo (int)$e['id']; ?>">
   <button type="submit" style="background:none;border:0;color:#b00;cursor:pointer;padding:0 0 0 8px">löschen</button></form><?php } ?></td></tr>
@@ -476,8 +487,8 @@ if ($ztab == 'report') {
 </tbody></table></div>
 <h3>Einzelbuchungen</h3>
 <?php $det = rows(entry_sql($where, 'e.work_date DESC, e.id DESC', 'LIMIT 300')); ?>
-<div class="zeit-scroll"><table class="list" width="100%"><thead><tr><th>Datum</th><th>Person</th><th>Projekt / Aufgabe</th><th>Ticket</th><th class="num">Dauer</th><th>Ort</th><th>Abr.</th><th>Notiz</th></tr></thead><tbody>
-<?php foreach ($det as $e) { ?><tr><td><?php echo de_date($e['work_date']); ?></td><td><?php echo h($e['person']); ?></td><td><?php echo h($e['project']); ?></td><td><?php echo h(tdisp($e)); ?></td><td class="num"><?php echo hm($e['minutes']); ?></td><td><?php echo h(isset($pl[$e['place']]) ? $pl[$e['place']] : $e['place']); ?></td><td><?php echo $e['billable'] ? 'ja' : 'nein'; ?></td><td style="white-space:normal;min-width:160px"><?php echo h(short($e['note'], 120)); ?></td></tr><?php } ?>
+<div><table class="list zwrap" width="100%"><thead><tr><th>Datum</th><th>Person</th><th>Projekt / Aufgabe</th><th>Ticket</th><th class="num">Dauer</th><th>Ort</th><th>Abr.</th><th>Notiz</th></tr></thead><tbody>
+<?php foreach ($det as $e) { ?><tr><td data-l="Datum" class="nw"><?php echo de_date($e['work_date']); ?></td><td data-l="Person"><?php echo h($e['person']); ?></td><td data-l="Projekt"><?php echo h($e['project']); ?></td><td data-l="Ticket"><?php echo h(tdisp($e)); ?></td><td data-l="Dauer" class="num nw"><?php echo hm($e['minutes']); ?></td><td data-l="Ort"><?php echo h(isset($pl[$e['place']]) ? $pl[$e['place']] : $e['place']); ?></td><td data-l="Abrechenbar" class="nw"><?php echo $e['billable'] ? 'ja' : 'nein'; ?></td><td data-l="Notiz"><?php echo h(short($e['note'], 120)); ?></td></tr><?php } ?>
 </tbody></table></div>
 <?php if (count($det) == 300) echo '<p><em>Es werden die letzten 300 Buchungen gezeigt – der CSV-Export enthält alle.</em></p>'; } }
 
