@@ -3,6 +3,10 @@
 Die Versionsnummer steht in `VERSION` – bei jeder Veröffentlichung dort und hier erhöhen.
 Die getestete osTicket-Version steht in `OSTICKET_VERSION`.
 
+## 1.9.2
+
+- Änderung: Die Wochenübersicht unter der Ticketliste zeigt normalen Agenten nur die eigenen Werte; Admins sehen alle Agenten und die Summe.
+
 ## 1.9.1
 
 - Fix: Buchungslisten der Zeiterfassung (Letzte Buchungen, Auswertung-Detail) brechen Text um und passen ohne Scrollbalken auf die Seite; auf dem Handy werden sie als Karten dargestellt.

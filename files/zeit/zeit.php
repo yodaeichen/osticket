@@ -107,14 +107,15 @@ if (isset($_GET['api'])) {
         $out = '<h3 style="margin:0 0 6px">Zeiten diese Woche <span style="font-weight:normal;font-size:12px;color:#666">(' . de_date($mon) . ' – ' . de_date($sun) . ')</span></h3>'
             . '<div style="overflow-x:auto"><table class="list" width="100%" style="margin:0"><thead><tr><th>Agent</th><th style="text-align:right">Gebucht heute</th><th style="text-align:right">Gebucht Woche</th><th style="text-align:right">Online heute</th><th style="text-align:right">Online Woche</th></tr></thead><tbody>';
         $sumB = $sumO = 0;
-        foreach (rows("SELECT staff_id, CONCAT(firstname,' ',lastname) AS name FROM " . STAFF_TABLE . " WHERE isactive=1 ORDER BY firstname, lastname") as $st) {
+        foreach (rows("SELECT staff_id, CONCAT(firstname,' ',lastname) AS name FROM " . STAFF_TABLE . " WHERE isactive=1" . ($thisstaff->isAdmin() ? "" : " AND staff_id=$meId") . " ORDER BY firstname, lastname") as $st) {
             $id = $st['staff_id']; $bm = (int)@$book[$id]['m']; $bt = (int)@$book[$id]['t']; $os = (int)@$on[$id]['s']; $ot = (int)@$on[$id]['t'];
             if (!$bm && !$os && $id != $meId) continue;
             $sumB += $bm; $sumO += $os;
             $out .= '<tr' . ($id == $meId ? ' style="font-weight:bold"' : '') . '><td>' . h($st['name']) . '</td><td style="text-align:right">' . ($bt ? hm($bt) . ' h' : '–') . '</td><td style="text-align:right">' . ($bm ? hm($bm) . ' h' : '–')
                 . '</td><td style="text-align:right">' . ($ot ? hm(intdiv($ot, 60)) . ' h' : '–') . '</td><td style="text-align:right">' . ($os ? hm(intdiv($os, 60)) . ' h' : '–') . '</td></tr>';
         }
-        $out .= '<tr style="background:#f2f2f2"><td><b>Summe</b></td><td></td><td style="text-align:right"><b>' . hm($sumB) . ' h</b></td><td></td><td style="text-align:right"><b>' . hm(intdiv($sumO, 60)) . ' h</b></td></tr></tbody></table></div>'
+        if ($thisstaff->isAdmin()) $out .= '<tr style="background:#f2f2f2"><td><b>Summe</b></td><td></td><td style="text-align:right"><b>' . hm($sumB) . ' h</b></td><td></td><td style="text-align:right"><b>' . hm(intdiv($sumO, 60)) . ' h</b></td></tr>';
+        $out .= '</tbody></table></div>'
             . '<p style="margin:4px 0 0;font-size:12px;color:#666">Online = aktive Nutzung des Ticketsystems (Seite offen und bedient)'
             . ($first && $first['d'] ? ', gemessen seit ' . de_date($first['d']) : '') . '. <a href="zeit.php?tab=report">Zur Auswertung</a></p>';
         header('Content-Type: text/html; charset=utf-8'); header('Cache-Control: no-store'); echo $out; exit;

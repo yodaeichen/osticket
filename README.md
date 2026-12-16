@@ -114,7 +114,7 @@ Im Agentenbereich erscheint der Menüpunkt **Zeit** (direkt hinter „Tickets“
 
 ### Wochenübersicht unter der Ticketliste
 
-Unter der Ticketliste zeigt eine Tabelle je Agent die gebuchte Zeit (heute / Woche, Montag bis Sonntag) und die Online-Zeit. Die Online-Zeit gibt es in osTicket von Haus aus nicht; sie wird gemessen, solange das Ticketsystem im Browser sichtbar ist und in den letzten 2 Minuten bedient wurde (Mausbewegung, Tastendruck, Klick, Scrollen). Eine offen gelassene Seite zählt nicht. Die Werte beginnen ab dem Update. Hinweis: Eine Erfassung der Nutzungszeit je Person kann mitbestimmungs- bzw. datenschutzrelevant sein – ggf. vorher mit den Beteiligten abstimmen.
+Unter der Ticketliste zeigt eine Tabelle (Agenten sehen nur ihre eigene Zeile, Admins alle)  die gebuchte Zeit (heute / Woche, Montag bis Sonntag) und die Online-Zeit. Die Online-Zeit gibt es in osTicket von Haus aus nicht; sie wird gemessen, solange das Ticketsystem im Browser sichtbar ist und in den letzten 2 Minuten bedient wurde (Mausbewegung, Tastendruck, Klick, Scrollen). Eine offen gelassene Seite zählt nicht. Die Werte beginnen ab dem Update. Hinweis: Eine Erfassung der Nutzungszeit je Person kann mitbestimmungs- bzw. datenschutzrelevant sein – ggf. vorher mit den Beteiligten abstimmen.
 
 ## Komplett auf Deutsch
 
