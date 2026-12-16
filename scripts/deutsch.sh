@@ -67,7 +67,7 @@ if [ -z "$NEWID" ]; then
 fi
 case "$NEWID" in ""|*[!0-9]*) die "Deutsche Vorlagengruppe konnte nicht angelegt werden." ;; esac
 "${MYSQL[@]}" -e "UPDATE ${PREFIX}config SET value='$NEWID' WHERE namespace='core' AND \`key\`='default_template_id'"
-case "$OLD" in ""|0|*[!0-9]*) ;; *) [ "$OLD" != "$NEWID" ] && "${MYSQL[@]}" -e "UPDATE ${PREFIX}department SET tpl_id=$NEWID WHERE tpl_id=$OLD" ;; esac
+"${MYSQL[@]}" -e "UPDATE ${PREFIX}department SET tpl_id=$NEWID WHERE tpl_id<>$NEWID"
 # Systemsprache auf Deutsch (Kundenportal, Benachrichtigungen)
 "${MYSQL[@]}" -e "UPDATE ${PREFIX}config SET value='$LANGCODE' WHERE namespace='core' AND \`key\`='system_language'"
 

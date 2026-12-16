@@ -28,7 +28,21 @@ def load(base, rel):
         return None
     try:
         with open(path, encoding='utf-8') as f:
-            return yaml.safe_load(f)
+            docs = [d for d in yaml.safe_load_all(f) if d not in (None, '', [], {})]
+        if not docs:
+            return None
+        if len(docs) == 1:
+            return docs[0]
+        if all(isinstance(d, dict) and not isinstance(d, list) for d in docs) and \
+                not any(('topic' in d or 'name' in d or 'title' in d or 'id' in d) for d in docs):
+            merged = {}
+            for d in docs:
+                merged.update(d)
+            return merged
+        out = []                      # mehrere Dokumente = mehrere Einträge
+        for d in docs:
+            out.extend(d if isinstance(d, list) else [d])
+        return out
     except Exception as e:  # defekte Datei überspringen, Rest weiter bearbeiten
         warnings.append('%s: %s' % (rel, str(e).splitlines()[0]))
         return None
