@@ -3,6 +3,15 @@
 Die Versionsnummer steht in `VERSION` – bei jeder Veröffentlichung dort und hier erhöhen.
 Die getestete osTicket-Version steht in `OSTICKET_VERSION`.
 
+## 1.6.0
+
+- Zeiterfassung: Menüpunkt „Zeit“ steht direkt hinter „Tickets“ und zusätzlich in der Kopfzeile; er wird auch ergänzt, wenn osTicket das Menü nachträglich neu aufbaut.
+- Hilfethemen von osTicket werden automatisch als Aufgaben übernommen (inklusive Umbenennung); Stundensatz und Kunde sind dort pflegbar.
+- Ticket-Auswahl mit „#Nummer – Kurztitel“; die Auswahl eines Tickets schlägt das passende Projekt vor.
+- Freifelder für Projekt/Aufgabe und Ticket für alles, was nicht in der Liste steht.
+- „abrechenbar“ ist nicht mehr vorausgewählt, sondern optional. Die Datenbank wird beim ersten Aufruf automatisch erweitert, vorhandene Buchungen bleiben erhalten.
+- CSV-Export um Spalte „Ticket-Betreff“ ergänzt.
+
 ## 1.5.0
 
 - Neu: Zeiterfassung (`osticket-zeit --apply`). Menüpunkt „Zeit“ im Agentenbereich mit Buchen (Dauer, Projekt, optional Ticket, Ort, abrechenbar, Notiz, Timer), Projektverwaltung mit Stundensatz, Auswertung je Projekt/Person/Monat mit Beträgen und CSV-Export. Eigene Datenbanktabellen, in der Sicherung enthalten, wird bei Updates automatisch erneut eingebunden.
