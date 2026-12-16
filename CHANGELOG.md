@@ -3,6 +3,10 @@
 Die Versionsnummer steht in `VERSION` – bei jeder Veröffentlichung dort und hier erhöhen.
 Die getestete osTicket-Version steht in `OSTICKET_VERSION`.
 
+## 1.9.3
+
+- Fix: Die Wochenübersicht unter der Ticketliste erscheint sofort beim Aufruf und wird nach jedem Neuaufbau der Seite durch osTicket wieder eingesetzt.
+
 ## 1.9.2
 
 - Änderung: Die Wochenübersicht unter der Ticketliste zeigt normalen Agenten nur die eigenen Werte; Admins sehen alle Agenten und die Summe.

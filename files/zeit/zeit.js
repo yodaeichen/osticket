@@ -29,17 +29,26 @@
     a.style.cssText = 'position:fixed;right:12px;bottom:14px;z-index:9999;background:#1f4e79;color:#fff;padding:11px 16px;border-radius:24px;box-shadow:0 2px 8px rgba(0,0,0,.35);text-decoration:none;font-size:14px';
     document.body.appendChild(a);
   }
-  function weekBox() {   // Wochenübersicht unter der Ticketliste
+  var weekHtml = '', weekBusy = false, weekFail = 0;
+  function weekBox() {   // Wochenübersicht unter der Ticketliste (wird nach jedem Neuaufbau der Seite wieder eingesetzt)
     var old = document.getElementById('zeit-week');
     var isList = /\/scp\/tickets\.php$/.test(location.pathname) && !/[?&]id=\d+/.test(location.search);
     if (!isList) { if (old) old.remove(); return; }
-    if (old) return;
-    var host = document.getElementById('content') || document.body;
+    var host = document.getElementById('content');
+    if (!host) return;
+    if (old) { if (old.parentNode === host && host.lastElementChild === old) return; old.remove(); }
     var d = document.createElement('div'); d.id = 'zeit-week';
     d.style.cssText = 'margin:18px 0 10px;padding:10px 12px;background:#fafafa;border:1px solid #ddd;border-radius:4px';
+    d.innerHTML = weekHtml;
     host.appendChild(d);
+    if (weekBusy || Date.now() - weekFail < 30000) return;
+    weekBusy = true;
     fetch('/scp/zeit.php?api=week', { credentials: 'same-origin' }).then(function (r) { return r.text(); })
-      .then(function (t) { if (/<table/.test(t)) d.innerHTML = t; else d.remove(); }).catch(function () { d.remove(); });
+      .then(function (t) {
+        weekBusy = false;
+        if (!/<table/.test(t)) { weekFail = Date.now(); var x = document.getElementById('zeit-week'); if (x) x.remove(); return; }
+        weekHtml = t; var y = document.getElementById('zeit-week'); if (y) y.innerHTML = t;
+      }).catch(function () { weekBusy = false; weekFail = Date.now(); var x = document.getElementById('zeit-week'); if (x) x.remove(); });
   }
   // Herzschlag: zählt nur, wenn die Seite sichtbar ist und in den letzten 2 Minuten bedient wurde
   var lastAct = Date.now();
@@ -58,7 +67,7 @@
     // Falls osTicket Menü oder Kopfzeile nachträglich neu aufbaut: Einträge wieder ergänzen
     if (window.MutationObserver) {
       var t = null;
-      new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { navItem(); infoLink(); }, 100); })
+      new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { navItem(); infoLink(); weekBox(); }, 100); })
         .observe(document.body, { childList: true, subtree: true });
     }
   });
