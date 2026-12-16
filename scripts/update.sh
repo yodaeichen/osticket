@@ -51,6 +51,7 @@ reapply_addons() {
 ln -sf "$APP_DIR/scripts/proxy.sh" /usr/local/bin/osticket-proxy 2>/dev/null || true
 ln -sf "$APP_DIR/scripts/upload.sh" /usr/local/bin/osticket-upload 2>/dev/null || true
 ln -sf "$APP_DIR/scripts/zeit.sh" /usr/local/bin/osticket-zeit 2>/dev/null || true
+ln -sf "$APP_DIR/scripts/deutsch.sh" /usr/local/bin/osticket-deutsch 2>/dev/null || true
 
 TARGET="${TARGET:-$(tr -d '[:space:]' < "$APP_DIR/OSTICKET_VERSION")}"
 CUR="$(ost_version)"; CUR="v${CUR#v}"

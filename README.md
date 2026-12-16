@@ -36,6 +36,7 @@ Am Ende werden Adresse und Zugangsdaten angezeigt (auch in `/root/osticket-zugan
 | `osticket-restore <Datei>` | Sicherung einspielen |
 | `osticket-update` | Skripte + osTicket aktualisieren (mit Sicherung und Rollback) |
 | `osticket-pwa --logo logo.png` | Smartphone-App aktivieren |
+| `osticket-deutsch` | osTicket vollständig auf Deutsch umstellen (`--dry-run` zeigt vorab, was sich ändert) |
 | `osticket-zeit --apply` | Zeiterfassung aktivieren (`--remove` schaltet sie ab) |
 | `osticket-upload on` | Temporäre Upload-Seite für Plugins/Sprachpakete (nur intern) |
 | `osticket-proxy <IP>` | Reverse Proxy (NPM) als vertrauenswürdig eintragen |
@@ -109,6 +110,23 @@ Im Agentenbereich erscheint der Menüpunkt **Zeit** (direkt hinter „Tickets“
 - **Projekte** (nur Administratoren): eigene Projekte anlegen, bei Projekten und Hilfethemen Kunde und Stundensatz pflegen, Einträge deaktivieren. Ein Projekt „Support / Tickets“ wird automatisch angelegt. Der Stundensatz wird bei jeder Buchung festgehalten – eine spätere Änderung gilt nur für neue Buchungen, damit bereits erstellte Abrechnungen stimmig bleiben.
 - **Auswertung:** Zeitraum, Projekt, Person und abrechenbar/intern filtern. Es gibt Summen je Projekt/Aufgabe und Person (Stunden, abrechenbare Stunden, Betrag), je Monat und die Einzelbuchungen, dazu den **CSV-Export** für Excel/Buchhaltung (Semikolon, deutsches Zahlenformat). Alle Agenten sehen alle Buchungen (inklusive Ticket-Nummer und Betreff).
 - **Daten:** Eigene Tabellen `zeit_project`, `zeit_entry`, `zeit_timer` in der osTicket-Datenbank. Sie werden beim ersten Aufruf angelegt und sind in jeder Sicherung enthalten. Nach osTicket-Updates wird die Zeiterfassung automatisch erneut eingebunden. Abschalten: `osticket-zeit --remove` (die erfassten Zeiten bleiben erhalten).
+
+## Komplett auf Deutsch
+
+Das deutsche Sprachpaket übersetzt die Oberfläche, aber nicht die Daten, die osTicket bei der Installation auf Englisch in die Datenbank schreibt (Hilfethemen, Formularfelder, Warteschlangen, Status, E-Mail-Vorlagen ...). Dafür gibt es:
+
+```bash
+osticket-deutsch --dry-run    # nur anzeigen, was umgestellt würde
+osticket-deutsch              # umstellen (vorher wird automatisch gesichert)
+```
+
+Voraussetzung: das Sprachpaket „Deutsch“ ist in osTicket installiert (Admin → Verwalten → Sprachpakete, oder `de.phar` mit `osticket-upload` hochladen).
+
+- **Datenbanktexte:** Hilfethemen, Formulartitel und -felder (z. B. „Issue Summary“ → „Betreff“), Warteschlangen (Open, My Tickets, Closed ...), Ticket-Status, Prioritäten, Abteilungen, Rollen, Teams, Service-Level, Antwortvorlagen und Seiten (Startseite, Anmeldung ...) werden aus den Standarddaten des Sprachpakets übernommen. Geändert wird nur, was noch genau dem englischen Standardtext entspricht – eigene Texte und Umbenennungen bleiben unberührt.
+- **E-Mails:** Es wird eine Vorlagengruppe „Deutsch“ angelegt und zum Standard gemacht. Benachrichtigungen, Auto-Antworten und Zugangs-Mails kommen damit auf Deutsch. Die bisherige englische Gruppe bleibt bestehen.
+- **Systemsprache** wird auf Deutsch gestellt (Kundenportal).
+- Die **Zeiterfassung** übernimmt die deutschen Hilfethemen automatisch.
+- Mehrfaches Ausführen ist unschädlich. Neu angelegte Hilfethemen oder Felder, die du selbst auf Englisch benennst, bleiben natürlich wie eingegeben.
 
 ## Hinter Nginx Proxy Manager / HTTPS
 

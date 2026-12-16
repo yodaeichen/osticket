@@ -3,6 +3,10 @@
 Die Versionsnummer steht in `VERSION` – bei jeder Veröffentlichung dort und hier erhöhen.
 Die getestete osTicket-Version steht in `OSTICKET_VERSION`.
 
+## 1.7.0
+
+- Neu: `osticket-deutsch` stellt osTicket vollständig auf Deutsch um – Hilfethemen, Formulare, Warteschlangen, Status, Prioritäten, Abteilungen, Rollen, Teams, Antwortvorlagen und Seiten aus dem Sprachpaket, dazu eine deutsche E-Mail-Vorlagengruppe als Standard und die Systemsprache. Nur unveränderte englische Standardtexte werden ersetzt; vorher wird gesichert. `--dry-run` zeigt vorab die Änderungen.
+
 ## 1.6.0
 
 - Zeiterfassung: Menüpunkt „Zeit“ steht direkt hinter „Tickets“ und zusätzlich in der Kopfzeile; er wird auch ergänzt, wenn osTicket das Menü nachträglich neu aufbaut.
