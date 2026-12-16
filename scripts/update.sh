@@ -42,6 +42,7 @@ fi
 reapply_addons() {
   [ -f "$PWA_DIR/pwa.conf" ] && { "$HERE/pwa.sh" --apply || warn "PWA konnte nicht erneuert werden."; }
   [ -f "$PWA_DIR/zeit.on" ] && { "$HERE/zeit.sh" --apply || warn "Zeiterfassung konnte nicht erneuert werden."; }
+  [ -f "$PWA_DIR/dashboard.on" ] && { "$HERE/dashboard.sh" --apply || warn "Dashboard-Filter konnte nicht erneuert werden."; }
   return 0
 }
 
@@ -52,6 +53,7 @@ ln -sf "$APP_DIR/scripts/proxy.sh" /usr/local/bin/osticket-proxy 2>/dev/null || 
 ln -sf "$APP_DIR/scripts/upload.sh" /usr/local/bin/osticket-upload 2>/dev/null || true
 ln -sf "$APP_DIR/scripts/zeit.sh" /usr/local/bin/osticket-zeit 2>/dev/null || true
 ln -sf "$APP_DIR/scripts/deutsch.sh" /usr/local/bin/osticket-deutsch 2>/dev/null || true
+ln -sf "$APP_DIR/scripts/dashboard.sh" /usr/local/bin/osticket-dashboard 2>/dev/null || true
 
 TARGET="${TARGET:-$(tr -d '[:space:]' < "$APP_DIR/OSTICKET_VERSION")}"
 CUR="$(ost_version)"; CUR="v${CUR#v}"

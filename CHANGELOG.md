@@ -3,6 +3,10 @@
 Die Versionsnummer steht in `VERSION` – bei jeder Veröffentlichung dort und hier erhöhen.
 Die getestete osTicket-Version steht in `OSTICKET_VERSION`.
 
+## 1.8.0
+
+- Neu: `osticket-dashboard` blendet im Dashboard-Diagramm „Ticket-Aktivität“ (Linien und Legende) unwichtige Ereignisse aus. Standard: erstellt, zugewiesen, geschlossen, wieder geöffnet, überfällig, transferiert. Auswahl per `--events`, `--remove` stellt den Originalzustand her. Wird nach `osticket-update` automatisch wieder angewendet.
+
 ## 1.7.5
 
 - Neu: `osticket-deutsch` ergänzt fehlende Übersetzungen im Sprachpaket (Dashboard-Legende created/closed/overdue ..., Zeitspannen wie "Up to today") und installiert bei Bedarf php-intl für deutsche Datumsangaben. Das Paket wird vorher als `de.phar.bak-vor-deutsch` gesichert.
