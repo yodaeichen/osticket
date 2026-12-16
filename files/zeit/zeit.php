@@ -259,7 +259,8 @@ function report_filter() {
     $w = array("e.work_date BETWEEN " . q($from) . " AND " . q($to));
     $p = (int)@$_GET['project'];
     if ($p > 0) $w[] = "e.project_id=$p"; elseif ($p < 0) $w[] = "e.project_id=0";
-    $s = (int)@$_GET['staff']; if ($s) $w[] = "e.staff_id=$s";
+    global $isAdmin, $me;
+    $s = $isAdmin ? (int)@$_GET['staff'] : (int)$me; if ($s) $w[] = "e.staff_id=$s";
     $b = isset($_GET['billable']) ? $_GET['billable'] : '';
     if ($b === '1' || $b === '0') $w[] = "e.billable=" . (int)$b;
     return array($from, $to, $p, $s, $b, implode(' AND ', $w));
@@ -330,7 +331,7 @@ function place_options($pl, $sel = 'remote') {
  .zeit .btnrow .button, .zeit .btnrow a.button, .zeit .btnrow button { margin:0 !important; min-height:40px; display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; padding:0 14px; text-decoration:none; }
  .zeit table.list { background:#fff; width:auto; min-width:100%; }
  .zeit table.zwrap { display:table !important; width:100% !important; min-width:0; table-layout:auto; overflow:visible; }
- .zeit table.zwrap td, .zeit table.zwrap th { white-space:normal !important; overflow-wrap:anywhere; vertical-align:top; padding:5px 6px; font-size:13px; }
+ .zeit table.zwrap td, .zeit table.zwrap th { white-space:normal !important; overflow-wrap:break-word; vertical-align:top; padding:5px 6px; font-size:13px; }
  .zeit table.zwrap td.nw, .zeit table.zwrap th.nw { white-space:nowrap !important; overflow-wrap:normal; }
  @media (max-width:720px) {
   .zeit table.zwrap thead { display:none; }
@@ -426,15 +427,15 @@ if ($ztab == 'book') {
  t.addEventListener('change',function(){var o=t.options[t.selectedIndex],id=o&&o.dataset?o.dataset.pid:'';if(id&&id!=='0'&&(!p.value||p.dataset.auto==='1')){p.value=id;p.dataset.auto='1';}});})();</script>
 <h3>Letzte Buchungen</h3>
 <?php
-    $mine = !isset($_GET['all']);
+    $mine = !$isAdmin || !isset($_GET['all']);
     $list = rows(entry_sql($mine ? "e.staff_id=$me" : '1=1', 'e.work_date DESC, e.id DESC', 'LIMIT 40'));
-    echo '<p><a href="zeit.php' . ($mine ? '?all=1' : '') . '">' . ($mine ? 'Alle Buchungen des Teams zeigen' : 'Nur meine zeigen') . '</a></p>';
+    if ($isAdmin) echo '<p><a href="zeit.php' . ($mine ? '?all=1' : '') . '">' . ($mine ? 'Alle Buchungen des Teams zeigen' : 'Nur meine zeigen') . '</a></p>';
     if (!$list) echo '<p><em>Noch keine Buchungen.</em></p>'; else { ?>
-<div><table class="list zwrap" width="100%"><thead><tr><th>Datum</th><?php if (!$mine) echo '<th>Person</th>'; ?><th>Projekt / Aufgabe</th><th>Ticket</th><th class="num">Dauer</th><th>Ort</th><th>Abr.</th><th>Notiz</th><th></th></tr></thead><tbody>
+<div><table class="list zwrap" width="100%"><thead><tr><th>Datum</th><?php if (!$mine) echo '<th>Person</th>'; ?><th>Projekt / Aufgabe</th><th>Ticket</th><th class="num nw">Dauer</th><th class="nw">Ort</th><th class="nw">Abr.</th><th>Notiz</th><th></th></tr></thead><tbody>
 <?php foreach ($list as $e) { $can = ($e['staff_id'] == $me || $isAdmin); ?>
 <tr><td data-l="Datum" class="nw"><?php echo de_date($e['work_date']); ?></td><?php if (!$mine) echo '<td data-l="Person">' . h($e['person']) . '</td>'; ?>
  <td data-l="Projekt"><?php echo h($e['project']); ?></td><td data-l="Ticket"><?php echo h(tdisp($e)); ?></td>
- <td data-l="Dauer" class="num nw"><?php echo hm($e['minutes']); ?></td><td data-l="Ort"><?php echo h(isset($pl[$e['place']]) ? $pl[$e['place']] : $e['place']); ?></td>
+ <td data-l="Dauer" class="num nw"><?php echo hm($e['minutes']); ?></td><td data-l="Ort" class="nw"><?php echo h(isset($pl[$e['place']]) ? $pl[$e['place']] : $e['place']); ?></td>
  <td data-l="Abrechenbar" class="nw"><?php echo $e['billable'] ? 'ja' : 'nein'; ?></td>
  <td data-l="Notiz"><?php echo h(short($e['note'], 120)); ?></td>
  <td class="nw"><?php if ($can) { ?><a href="zeit.php?edit=<?php echo (int)$e['id']; ?>">ändern</a>
@@ -455,7 +456,7 @@ if ($ztab == 'report') {
   <div><label>Von</label><input type="date" name="from" value="<?php echo h($from); ?>"></div>
   <div><label>Bis</label><input type="date" name="to" value="<?php echo h($to); ?>"></div>
   <div><label>Projekt / Aufgabe</label><select name="project"><option value="0">alle</option><?php echo preg_replace('/^<option value="">[^<]*<\/option>/', '', project_options($projects, $p, true)); ?></select></div>
-  <div><label>Person</label><select name="staff"><option value="0">alle</option><?php foreach ($staffList as $st) echo '<option value="' . $st['staff_id'] . '"' . ($st['staff_id'] == $s ? ' selected' : '') . '>' . h($st['name']) . '</option>'; ?></select></div>
+  <?php if ($isAdmin) { ?><div><label>Person</label><select name="staff"><option value="0">alle</option><?php foreach ($staffList as $st) echo '<option value="' . $st['staff_id'] . '"' . ($st['staff_id'] == $s ? ' selected' : '') . '>' . h($st['name']) . '</option>'; ?></select></div><?php } ?>
   <div><label>Abrechenbar</label><select name="billable"><option value="">alle</option><option value="1"<?php echo $b === '1' ? ' selected' : ''; ?>>nur abrechenbar</option><option value="0"<?php echo $b === '0' ? ' selected' : ''; ?>>nur intern</option></select></div>
  </div>
  <div class="btnrow"><button type="submit" class="button">Auswerten</button>
@@ -463,6 +464,28 @@ if ($ztab == 'report') {
   <a class="button" href="zeit.php?tab=report&amp;from=<?php echo date('Y'); ?>-01-01&amp;to=<?php echo date('Y'); ?>-12-31">Dieses Jahr</a>
   <a class="button" href="zeit.php?tab=report&amp;from=<?php echo date('Y') - 1; ?>-01-01&amp;to=<?php echo date('Y') - 1; ?>-12-31">Letztes Jahr</a></div>
 </form>
+<?php
+    // Online-Zeit (aktive Nutzung) im gewählten Zeitraum; Nicht-Admins nur eigene Werte (s. report_filter)
+    $pw = "p.day BETWEEN " . q($from) . " AND " . q($to) . ($s ? " AND p.staff_id=$s" : "");
+    $bw = "work_date BETWEEN " . q($from) . " AND " . q($to) . ($s ? " AND staff_id=$s" : '');
+    $onl = rows("SELECT p.staff_id, CONCAT(s.firstname,' ',s.lastname) AS person, SUM(p.seconds) AS sec, COUNT(*) AS days
+        FROM " . zt('presence') . " p LEFT JOIN " . STAFF_TABLE . " s ON s.staff_id=p.staff_id WHERE $pw GROUP BY p.staff_id, person ORDER BY person");
+    $bk = array(); foreach (rows("SELECT staff_id, SUM(minutes) AS m FROM " . zt('entry') . " WHERE $bw GROUP BY staff_id") as $r) $bk[$r['staff_id']] = (int)$r['m'];
+    $pfirst = row1("SELECT MIN(day) AS d FROM " . zt('presence'));
+    echo '<h3>Online-Zeit (aktive Nutzung des Ticketsystems)</h3>';
+    if (!$onl) echo '<p><em>Im gewählten Zeitraum liegen keine Online-Zeiten vor' . ($pfirst && $pfirst['d'] ? ' (gemessen seit ' . de_date($pfirst['d']) . ')' : '') . '.</em></p>'; else { $to_s = 0; $to_b = 0; ?>
+<div><table class="list zwrap" width="100%"><thead><tr><th>Person</th><th class="num nw">Aktive Tage</th><th class="num nw">Online</th><th class="num nw">Ø je Tag</th><th class="num nw">Gebucht</th><th class="num nw">Gebucht / Online</th></tr></thead><tbody>
+<?php foreach ($onl as $r) { $mins = intdiv((int)$r['sec'], 60); $bb = (int)@$bk[$r["staff_id"]]; $to_s += $mins; $to_b += $bb; ?>
+<tr><td data-l="Person"><?php echo h($r['person']); ?></td><td data-l="Aktive Tage" class="num nw"><?php echo (int)$r['days']; ?></td><td data-l="Online" class="num nw"><?php echo hm($mins); ?> h</td><td data-l="Ø je Tag" class="num nw"><?php echo hm($r['days'] ? intdiv($mins, $r['days']) : 0); ?> h</td><td data-l="Gebucht" class="num nw"><?php echo hm($bb); ?> h</td><td data-l="Gebucht / Online" class="num nw"><?php echo $mins ? round($bb * 100 / $mins) . ' %' : '–'; ?></td></tr>
+<?php } if (count($onl) > 1) { ?><tr class="tot"><td>Gesamt</td><td></td><td class="num nw"><?php echo hm($to_s); ?> h</td><td></td><td class="num nw"><?php echo hm($to_b); ?> h</td><td class="num nw"><?php echo $to_s ? round($to_b * 100 / $to_s) . ' %' : '–'; ?></td></tr><?php } ?>
+</tbody></table></div>
+<p style="font-size:12px;color:#666;margin:4px 0 0">Online = Seite sichtbar und in den letzten 2 Minuten bedient; gemessen seit <?php echo $pfirst && $pfirst['d'] ? de_date($pfirst['d']) : '–'; ?>. „Gebucht“ zählt alle Buchungen der Person im Zeitraum (Projekt- und Abrechenbar-Filter gelten dafür nicht).</p>
+<?php $days = rows("SELECT p.day, p.seconds, p.first_ts, p.last_ts, CONCAT(s.firstname,' ',s.lastname) AS person FROM " . zt('presence') . " p LEFT JOIN " . STAFF_TABLE . " s ON s.staff_id=p.staff_id WHERE $pw ORDER BY p.day DESC, person LIMIT 120"); ?>
+<h4>Online je Tag</h4>
+<div><table class="list zwrap" width="100%"><thead><tr><th>Datum</th><?php if ($isAdmin) echo '<th>Person</th>'; ?><th class="nw">Erste Aktivität</th><th class="nw">Letzte Aktivität</th><th class="num nw">Online</th></tr></thead><tbody>
+<?php foreach ($days as $d) { ?><tr><td data-l="Datum" class="nw"><?php echo de_date($d['day']); ?></td><?php if ($isAdmin) echo '<td data-l="Person">' . h($d['person']) . '</td>'; ?><td data-l="Erste Aktivität" class="nw"><?php echo date('H:i', (int)$d['first_ts']); ?></td><td data-l="Letzte Aktivität" class="nw"><?php echo date('H:i', (int)$d['last_ts']); ?></td><td data-l="Online" class="num nw"><?php echo hm(intdiv((int)$d['seconds'], 60)); ?> h</td></tr>
+<?php } ?></tbody></table></div>
+<?php } ?>
 <?php
     $sum = rows("SELECT e.project_id, IF(e.project_id=0, e.project_text, '') AS ptxt, e.staff_id,
         IF(e.project_id=0, CONCAT('Frei: ', e.project_text), p.name) AS project, COALESCE(p.customer,'') AS customer, CONCAT(s.firstname,' ',s.lastname) AS person,
@@ -488,8 +511,8 @@ if ($ztab == 'report') {
 </tbody></table></div>
 <h3>Einzelbuchungen</h3>
 <?php $det = rows(entry_sql($where, 'e.work_date DESC, e.id DESC', 'LIMIT 300')); ?>
-<div><table class="list zwrap" width="100%"><thead><tr><th>Datum</th><th>Person</th><th>Projekt / Aufgabe</th><th>Ticket</th><th class="num">Dauer</th><th>Ort</th><th>Abr.</th><th>Notiz</th></tr></thead><tbody>
-<?php foreach ($det as $e) { ?><tr><td data-l="Datum" class="nw"><?php echo de_date($e['work_date']); ?></td><td data-l="Person"><?php echo h($e['person']); ?></td><td data-l="Projekt"><?php echo h($e['project']); ?></td><td data-l="Ticket"><?php echo h(tdisp($e)); ?></td><td data-l="Dauer" class="num nw"><?php echo hm($e['minutes']); ?></td><td data-l="Ort"><?php echo h(isset($pl[$e['place']]) ? $pl[$e['place']] : $e['place']); ?></td><td data-l="Abrechenbar" class="nw"><?php echo $e['billable'] ? 'ja' : 'nein'; ?></td><td data-l="Notiz"><?php echo h(short($e['note'], 120)); ?></td></tr><?php } ?>
+<div><table class="list zwrap" width="100%"><thead><tr><th>Datum</th><th>Person</th><th>Projekt / Aufgabe</th><th>Ticket</th><th class="num nw">Dauer</th><th class="nw">Ort</th><th class="nw">Abr.</th><th>Notiz</th></tr></thead><tbody>
+<?php foreach ($det as $e) { ?><tr><td data-l="Datum" class="nw"><?php echo de_date($e['work_date']); ?></td><td data-l="Person"><?php echo h($e['person']); ?></td><td data-l="Projekt"><?php echo h($e['project']); ?></td><td data-l="Ticket"><?php echo h(tdisp($e)); ?></td><td data-l="Dauer" class="num nw"><?php echo hm($e['minutes']); ?></td><td data-l="Ort" class="nw"><?php echo h(isset($pl[$e['place']]) ? $pl[$e['place']] : $e['place']); ?></td><td data-l="Abrechenbar" class="nw"><?php echo $e['billable'] ? 'ja' : 'nein'; ?></td><td data-l="Notiz"><?php echo h(short($e['note'], 120)); ?></td></tr><?php } ?>
 </tbody></table></div>
 <?php if (count($det) == 300) echo '<p><em>Es werden die letzten 300 Buchungen gezeigt – der CSV-Export enthält alle.</em></p>'; } }
 

@@ -3,6 +3,12 @@
 Die Versionsnummer steht in `VERSION` – bei jeder Veröffentlichung dort und hier erhöhen.
 Die getestete osTicket-Version steht in `OSTICKET_VERSION`.
 
+## 1.10.0
+
+- Neu: Die Auswertung der Zeiterfassung zeigt auch die Online-Zeit: je Person (aktive Tage, Online, Ø je Tag, gebucht, Verhältnis gebucht/online) und je Tag (erste/letzte Aktivität). Es gilt der gewählte Zeitraum.
+- Rechte: Normale Agenten sehen in Auswertung, Buchungsliste und CSV nur ihre eigenen Daten (Personenfilter und „Alle Buchungen des Teams“ entfallen). Admins sehen alles.
+- Fix: Spalten „Dauer“/„Ort“ in den Buchungslisten brechen nicht mehr mitten im Wort um.
+
 ## 1.9.3
 
 - Fix: Die Wochenübersicht unter der Ticketliste erscheint sofort beim Aufruf und wird nach jedem Neuaufbau der Seite durch osTicket wieder eingesetzt.
