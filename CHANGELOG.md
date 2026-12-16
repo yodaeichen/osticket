@@ -3,6 +3,10 @@
 Die Versionsnummer steht in `VERSION` – bei jeder Veröffentlichung dort und hier erhöhen.
 Die getestete osTicket-Version steht in `OSTICKET_VERSION`.
 
+## 1.8.1
+
+- Fix: osticket-dashboard erkennt auch `ThreadEventType::getIds()` (osTicket 1.18.x).
+
 ## 1.8.0
 
 - Neu: `osticket-dashboard` blendet im Dashboard-Diagramm „Ticket-Aktivität“ (Linien und Legende) unwichtige Ereignisse aus. Standard: erstellt, zugewiesen, geschlossen, wieder geöffnet, überfällig, transferiert. Auswahl per `--events`, `--remove` stellt den Originalzustand her. Wird nach `osticket-update` automatisch wieder angewendet.

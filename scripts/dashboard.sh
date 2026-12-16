@@ -51,9 +51,8 @@ $f = $argv[1]; $ev = explode(",", $argv[2]); $mark = $argv[3];
 $s = file_get_contents($f);
 $p = strpos($s, "function getPlotData");
 if ($p === false) { fwrite(STDERR, "getPlotData nicht gefunden\n"); exit(1); }
-$needle = "\$event_ids = Event::getIds();";
-$q = strpos($s, $needle, $p);
-if ($q === false) { fwrite(STDERR, "Event::getIds nicht gefunden\n"); exit(1); }
+if (!preg_match("/\\\$event_ids = \\w+::getIds\\(\\);/", $s, $m, PREG_OFFSET_CAPTURE, $p)) { fwrite(STDERR, "getIds-Aufruf nicht gefunden\\n"); exit(1); }
+$needle = $m[0][0]; $q = $m[0][1];
 $list = "array(" . implode(",", array_map(function ($x) { return "\x27" . $x . "\x27"; }, $ev)) . ")";
 $ins = "\n        /* $mark:start */ \$event_ids = array_intersect_key(\$event_ids, array_flip($list)) ?: \$event_ids; /* $mark:end */";
 $s = substr($s, 0, $q + strlen($needle)) . $ins . substr($s, $q + strlen($needle));
