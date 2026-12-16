@@ -36,6 +36,7 @@ Am Ende werden Adresse und Zugangsdaten angezeigt (auch in `/root/osticket-zugan
 | `osticket-restore <Datei>` | Sicherung einspielen |
 | `osticket-update` | Skripte + osTicket aktualisieren (mit Sicherung und Rollback) |
 | `osticket-pwa --logo logo.png` | Smartphone-App aktivieren |
+| `osticket-hilfe --apply` | Kontexthilfe: F1 / Link „Hilfe“ öffnet die passende FAQ (`--list`, `--set SEITE FAQ-NR`, `--unset`, `--remove`) |
 | `osticket-dashboard [--events a,b]` | Dashboard „Ticket-Aktivität“: nur ausgewählte Ereignisse anzeigen (`--remove` = alle, `--list` = Namen) |
 | `osticket-deutsch` | osTicket vollständig auf Deutsch umstellen (`--dry-run` zeigt vorab, was sich ändert) |
 | `osticket-zeit --apply` | Zeiterfassung aktivieren (`--remove` schaltet sie ab) |

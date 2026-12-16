@@ -3,6 +3,10 @@
 Die Versionsnummer steht in `VERSION` – bei jeder Veröffentlichung dort und hier erhöhen.
 Die getestete osTicket-Version steht in `OSTICKET_VERSION`.
 
+## 1.11.0
+
+- Neu: `osticket-hilfe` – Kontexthilfe im Agentenbereich. F1 oder der Link „Hilfe“ (Kopfzeile) öffnet in einem neuen Tab den FAQ-Bereich zur aktuellen Seite (Ticketliste, Ticket, Neues Ticket, Zeit buchen/Auswertung/Projekte, Dashboard, Benutzer, Aufgaben, Wissensdatenbank, Profil, Verzeichnis, Administration). Standard ist die FAQ-Suche nach dem Seitennamen; per `osticket-hilfe --set SEITE ZIEL` lässt sich eine feste FAQ-Nummer, Adresse oder ein Suchbegriff festlegen.
+
 ## 1.10.0
 
 - Neu: Die Auswertung der Zeiterfassung zeigt auch die Online-Zeit: je Person (aktive Tage, Online, Ø je Tag, gebucht, Verhältnis gebucht/online) und je Tag (erste/letzte Aktivität). Es gilt der gewählte Zeitraum.

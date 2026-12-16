@@ -6,7 +6,7 @@ fail=0
 for f in scripts/*.sh proxmox/install.sh tests/*.sh; do
   bash -n "$f" || { echo "Syntaxfehler: $f"; fail=1; }
 done
-for f in VERSION OSTICKET_VERSION CHANGELOG.md LICENSE README.md .env.example scripts/make-icons.php files/pwa/mobile.css files/upload-page/index.php scripts/zeit.sh files/zeit/zeit.php files/zeit/zeit.js scripts/deutsch.sh scripts/dashboard.sh files/deutsch/deutsch.py files/deutsch/ergaenzung.php; do
+for f in VERSION OSTICKET_VERSION CHANGELOG.md LICENSE README.md .env.example scripts/make-icons.php files/pwa/mobile.css files/upload-page/index.php scripts/zeit.sh files/zeit/zeit.php files/zeit/zeit.js scripts/deutsch.sh scripts/dashboard.sh scripts/hilfe.sh files/hilfe/hilfe.js files/deutsch/deutsch.py files/deutsch/ergaenzung.php; do
   [ -f "$f" ] || { echo "Fehlt: $f"; fail=1; }
 done
 V="$(tr -d '[:space:]' < VERSION)"
