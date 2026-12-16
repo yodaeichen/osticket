@@ -3,6 +3,10 @@
 Die Versionsnummer steht in `VERSION` – bei jeder Veröffentlichung dort und hier erhöhen.
 Die getestete osTicket-Version steht in `OSTICKET_VERSION`.
 
+## 1.7.2
+
+- Fix: Sprachpaket-Dateien mit Kopfteil ohne Kommentarzeichen werden trotzdem gelesen.
+
 ## 1.7.1
 
 - Fix: mehrteilige YAML-Dateien des echten Sprachpakets werden gelesen; alle Abteilungen nutzen die deutsche Vorlagengruppe.
